@@ -1,0 +1,98 @@
+package com.example.hdwallpapers;
+
+import android.app.*;
+import android.app.WallpaperManager;
+import android.content.*;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.*;
+import android.provider.MediaStore;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.*;
+
+public class MainActivity extends Activity {
+    LinearLayout base, bar, grid, tabs;
+    EditText search;
+    String category="All";
+    boolean favouritesOnly=false;
+    ArrayList<Wall> all=new ArrayList<>();
+    HashSet<String> favourites=new HashSet<>();
+    int purple=Color.rgb(182,108,255);
+    class Wall { String cat,name; Wall(String c,String n){cat=c;name=n;} }
+    @Override public void onCreate(Bundle b){super.onCreate(b);
+        getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
+        favourites=getPreferences(0).getStringSet("favs",new HashSet<String>());
+        try { for(String f:getAssets().list("wallpapers")) if(f.endsWith(".jpg")) {
+            String n=f.substring(0,f.length()-4);
+            String c=n.startsWith("misty")||n.startsWith("green")||n.startsWith("sunset")?"Nature":
+              n.startsWith("neon_sports")||n.startsWith("night_road")||n.startsWith("red_speed")?"Cars":
+              n.startsWith("wolf")||n.startsWith("tiger")||n.startsWith("butterfly")?"Animals":
+              n.startsWith("sakura")||n.startsWith("samurai")||n.startsWith("dream")?"Anime":
+              n.startsWith("fluid")||n.startsWith("purple")||n.startsWith("neon_orbit")?"Abstract":"Space";
+            all.add(new Wall(c,n));
+        }}catch(Exception ignored){}
+        build();
+    }
+    int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+    GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(17);return t;}
+    void build(){
+        base=new LinearLayout(this);base.setOrientation(1);base.setPadding(dp(16),dp(12),dp(16),0);base.setBackgroundColor(Color.rgb(8,8,18));
+        setContentView(base);
+        TextView title=text("HD WALLPAPERS",24,Color.WHITE);title.setTypeface(null,1);title.setGravity(3);base.addView(title,new LinearLayout.LayoutParams(-1,dp(44)));
+        TextView sub=text("Beautiful wallpapers, even offline",13,0xffaaaabb);sub.setGravity(3);base.addView(sub);
+        search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
+        HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
+        String[] names={"All","Nature","Cars","Animals","Anime","Abstract","Space","Favourites"};
+        for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();});}
+        hsv.addView(cats);base.addView(hsv);
+        ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
+        grid=new LinearLayout(this);grid.setOrientation(1);sv.addView(grid);
+        search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){render();}public void afterTextChanged(android.text.Editable e){}});
+        render();
+    }
+    Bitmap load(Wall w){try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){return BitmapFactory.decodeStream(in);}catch(Exception e){return null;}}
+    void render(){
+        if(grid==null)return;grid.removeAllViews();
+        ArrayList<Wall> shown=new ArrayList<>();String q=search.getText().toString().toLowerCase(Locale.ROOT);
+        for(Wall w:all) if((category.equals("All")||favouritesOnly||w.cat.equals(category))&&(!favouritesOnly||favourites.contains(w.name))&&w.name.replace('_',' ').contains(q))shown.add(w);
+        for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
+            for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setImageBitmap(load(w));iv.setBackground(bg(0xff242438,14));iv.setClipToOutline(true);
+                LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(iv,ip);iv.setOnClickListener(v->preview(w));}
+        }
+        if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffaaaaaa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
+    }
+    void preview(Wall w){
+        Bitmap bmp=load(w);if(bmp==null)return;
+        Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(24),dp(16),dp(18));l.setBackgroundColor(0xff080812);
+        ImageView image=new ImageView(this);image.setImageBitmap(bmp);image.setScaleType(ImageView.ScaleType.CENTER_CROP);l.addView(image,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout actions=new LinearLayout(this);actions.setOrientation(0);
+        Button fav=button(favourites.contains(w.name)?"♥ Saved":"♡ Favourite");fav.setOnClickListener(v->{if(favourites.contains(w.name))favourites.remove(w.name);else favourites.add(w.name);getPreferences(0).edit().putStringSet("favs",new HashSet<>(favourites)).apply();fav.setText(favourites.contains(w.name)?"♥ Saved":"♡ Favourite");});
+        Button save=button("Download");save.setOnClickListener(v->saveImage(w,bmp));
+        Button set=button("Set wallpaper");set.setOnClickListener(v->setWallpaper(w,bmp,d));
+        actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
+        d.setContentView(l);d.show();
+    }
+    Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setTextSize(11);b.setBackground(bg(0xff29213e,14));return b;}
+    void setWallpaper(Wall w,Bitmap bmp,Dialog d){
+        String[] opts={"Home screen","Lock screen","Both"};
+        new AlertDialog.Builder(this).setTitle("Set wallpaper").setItems(opts,(di,which)->{
+            try{WallpaperManager wm=WallpaperManager.getInstance(this);if(Build.VERSION.SDK_INT>=24){int flag=which==0?WallpaperManager.FLAG_SYSTEM:which==1?WallpaperManager.FLAG_LOCK:WallpaperManager.FLAG_SYSTEM|WallpaperManager.FLAG_LOCK;wm.setBitmap(bmp,null,true,flag);}else wm.setBitmap(bmp);Toast.makeText(this,"Wallpaper set successfully",Toast.LENGTH_SHORT).show();d.dismiss();}
+            catch(Exception e){Toast.makeText(this,"Could not set wallpaper: "+e.getMessage(),Toast.LENGTH_LONG).show();}
+        }).show();
+    }
+    void saveImage(Wall w,Bitmap bmp){
+        try{
+            android.content.ContentValues values=new android.content.ContentValues();values.put(MediaStore.Images.Media.DISPLAY_NAME,w.name+".jpg");values.put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg");
+            if(Build.VERSION.SDK_INT>=29){values.put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/HD Wallpapers");}
+            android.net.Uri uri=getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);
+            if(uri!=null){try(OutputStream out=getContentResolver().openOutputStream(uri)){bmp.compress(Bitmap.CompressFormat.JPEG,95,out);}Toast.makeText(this,"Saved to Gallery",Toast.LENGTH_SHORT).show();}
+        }catch(Exception e){Toast.makeText(this,"Save failed",Toast.LENGTH_SHORT).show();}
+    }
+}
