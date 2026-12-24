@@ -48,16 +48,32 @@ public class MainActivity extends Activity {
     void build(){
         base=new LinearLayout(this);base.setOrientation(1);base.setPadding(dp(16),dp(12),dp(16),0);base.setBackgroundColor(Color.rgb(8,8,18));
         setContentView(base);
-        TextView title=text("HD WALLPAPERS",24,Color.WHITE);title.setTypeface(null,1);title.setGravity(3);base.addView(title,new LinearLayout.LayoutParams(-1,dp(44)));
-        heroVideo=new VideoView(this);
+        LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);brand.setOrientation(0);
+        TextView mark=text("✦",28,Color.WHITE);mark.setTypeface(null,1);mark.setBackground(bg(0xff8b5cf6,16));
+        brand.addView(mark,new LinearLayout.LayoutParams(dp(52),dp(52)));
+        LinearLayout brandWords=new LinearLayout(this);brandWords.setOrientation(1);brandWords.setPadding(dp(12),0,0,0);
+        TextView title=text("WALLPAPER",19,Color.WHITE);title.setTypeface(null,1);title.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        TextView brandSub=text("STUDIO  •  4K COLLECTION",9,0xffa99acb);brandSub.setGravity(Gravity.LEFT);
+        brandWords.addView(title);brandWords.addView(brandSub);brand.addView(brandWords,new LinearLayout.LayoutParams(0,-2,1));
+        TextView heart=text("♡",27,0xffd8b4fe);heart.setBackground(bg(0xff211b32,16));
+        brand.addView(heart,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        heart.setOnClickListener(v->{category="Favourites";favouritesOnly=true;render();});
+        base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
+        TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
+        FrameLayout heroFrame=new FrameLayout(this);heroFrame.setBackground(bg(0xff211536,20));heroFrame.setClipToOutline(true);
+        LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,dp(174));heroParams.setMargins(0,dp(6),0,dp(10));
+        heroVideo=new VideoView(this);heroVideo.setBackground(bg(0xff211536,20));
+        heroFrame.addView(heroVideo,new FrameLayout.LayoutParams(-1,-1));
+        TextView heroFallback=text("✦  YOUR NEXT SCREEN LOOK\nPremium wallpapers • Updated collection",15,Color.WHITE);
+        heroFallback.setGravity(Gravity.CENTER);heroFallback.setTypeface(null,1);heroFallback.setBackground(bg(0xff35204f,20));
+        heroFrame.addView(heroFallback,new FrameLayout.LayoutParams(-1,-1));
+        heroFallback.setVisibility(View.VISIBLE);
+        heroVideo.setOnPreparedListener(mp->{heroFallback.setVisibility(View.GONE);mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
+        heroVideo.setOnErrorListener((mp,what,extra)->{heroVideo.setVisibility(View.GONE);heroFallback.setVisibility(View.VISIBLE);return true;});
         heroVideo.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.hero));
-        LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,dp(158));
-        heroParams.setMargins(0,dp(8),0,dp(8));
-        heroVideo.setBackground(bg(0xff191927,16));
-        heroVideo.setOnPreparedListener(mp->{mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
-        base.addView(heroVideo,heroParams);
-        TextView sub=text("Cinematic motion • Beautiful wallpapers, even offline",12,0xffaaaabb);sub.setGravity(3);base.addView(sub);
-        TextView credit=text("Hero video: Abstract Purple Liquid • FreeStockFootageArchive (CC BY 4.0)",9,0xff777788);credit.setGravity(3);base.addView(credit);
+        base.addView(heroFrame,heroParams);
+        TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
@@ -75,8 +91,12 @@ public class MainActivity extends Activity {
         ArrayList<Wall> shown=new ArrayList<>();String q=search.getText().toString().toLowerCase(Locale.ROOT);
         for(Wall w:all) if((category.equals("All")||favouritesOnly||w.cat.equals(category))&&(!favouritesOnly||favourites.contains(w.name))&&w.name.replace('_',' ').contains(q))shown.add(w);
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
-            for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setImageBitmap(load(w));iv.setBackground(bg(0xff242438,14));iv.setClipToOutline(true);
-                LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(iv,ip);iv.setOnClickListener(v->preview(w));}
+            for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
+                FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
+                ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setImageBitmap(load(w));tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
+                TextView name=text(w.name.replace('_',' ').toUpperCase(Locale.ROOT),10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
+                FrameLayout.LayoutParams label=new FrameLayout.LayoutParams(-1,dp(34),Gravity.BOTTOM);label.setMargins(dp(7),0,dp(7),dp(7));tile.addView(name,label);
+                LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
         }
         if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffaaaaaa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
     }
