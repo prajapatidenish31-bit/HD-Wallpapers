@@ -40,7 +40,9 @@ public class MainActivity extends Activity {
         }}catch(Exception ignored){}
         build();
     }
-    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&!heroVideo.isPlaying())heroVideo.start();}\n    @Override protected void onPause(){if(heroVideo!=null&&heroVideo.isPlaying())heroVideo.pause();super.onPause();}\n    int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&!heroVideo.isPlaying())heroVideo.start();}
+    @Override protected void onPause(){if(heroVideo!=null&&heroVideo.isPlaying())heroVideo.pause();super.onPause();}
+    int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(17);return t;}
     void build(){
