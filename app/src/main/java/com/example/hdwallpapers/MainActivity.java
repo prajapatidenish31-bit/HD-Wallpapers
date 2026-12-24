@@ -7,6 +7,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
 import android.view.*;
@@ -16,6 +18,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     LinearLayout base, bar, grid, tabs;
+    VideoView heroVideo;
     EditText search;
     String category="All";
     boolean favouritesOnly=false;
@@ -37,14 +40,22 @@ public class MainActivity extends Activity {
         }}catch(Exception ignored){}
         build();
     }
-    int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
+    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&!heroVideo.isPlaying())heroVideo.start();}\n    @Override protected void onPause(){if(heroVideo!=null&&heroVideo.isPlaying())heroVideo.pause();super.onPause();}\n    int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(17);return t;}
     void build(){
         base=new LinearLayout(this);base.setOrientation(1);base.setPadding(dp(16),dp(12),dp(16),0);base.setBackgroundColor(Color.rgb(8,8,18));
         setContentView(base);
         TextView title=text("HD WALLPAPERS",24,Color.WHITE);title.setTypeface(null,1);title.setGravity(3);base.addView(title,new LinearLayout.LayoutParams(-1,dp(44)));
-        TextView sub=text("Beautiful wallpapers, even offline",13,0xffaaaabb);sub.setGravity(3);base.addView(sub);
+        heroVideo=new VideoView(this);
+        heroVideo.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.hero));
+        LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,dp(158));
+        heroParams.setMargins(0,dp(8),0,dp(8));
+        heroVideo.setBackground(bg(0xff191927,16));
+        heroVideo.setOnPreparedListener(mp->{mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
+        base.addView(heroVideo,heroParams);
+        TextView sub=text("Cinematic motion • Beautiful wallpapers, even offline",12,0xffaaaabb);sub.setGravity(3);base.addView(sub);
+        TextView credit=text("Hero video: Abstract Purple Liquid • FreeStockFootageArchive (CC BY 4.0)",9,0xff777788);credit.setGravity(3);base.addView(credit);
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
