@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
     class Wall { String cat,name; Wall(String c,String n){cat=c;name=n;} }
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
-        favourites=getPreferences(0).getStringSet("favs",new HashSet<String>());
+        favourites=new HashSet<>(getPreferences(0).getStringSet("favs",new HashSet<String>()));
         try { for(String f:getAssets().list("wallpapers")) if(f.endsWith(".jpg")) {
             String n=f.substring(0,f.length()-4);
             String c=n.startsWith("misty")||n.startsWith("green")||n.startsWith("sunset")?"Nature":
