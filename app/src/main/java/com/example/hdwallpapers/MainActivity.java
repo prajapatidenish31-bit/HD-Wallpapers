@@ -46,8 +46,19 @@ public class MainActivity extends Activity {
     GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(17);return t;}
     void build(){
-        base=new LinearLayout(this);base.setOrientation(1);base.setPadding(dp(16),dp(12),dp(16),0);base.setBackgroundColor(Color.rgb(8,8,18));
-        setContentView(base);
+        FrameLayout root=new FrameLayout(this);
+        heroVideo=new VideoView(this);
+        heroVideo.setBackgroundColor(0xff080812);
+        root.addView(heroVideo,new FrameLayout.LayoutParams(-1,-1));
+        View shade=new View(this);shade.setBackgroundColor(0x99080812);
+        root.addView(shade,new FrameLayout.LayoutParams(-1,-1));
+        base=new LinearLayout(this);base.setOrientation(1);base.setPadding(dp(16),dp(12),dp(16),0);
+        base.setBackgroundColor(Color.TRANSPARENT);
+        root.addView(base,new FrameLayout.LayoutParams(-1,-1));
+        setContentView(root);
+        heroVideo.setOnPreparedListener(mp->{mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
+        heroVideo.setOnErrorListener((mp,what,extra)->{heroVideo.setVisibility(View.GONE);return true;});
+        heroVideo.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.hero));
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);brand.setOrientation(0);
         TextView mark=text("✦",28,Color.WHITE);mark.setTypeface(null,1);mark.setBackground(bg(0xff8b5cf6,16));
         brand.addView(mark,new LinearLayout.LayoutParams(dp(52),dp(52)));
@@ -61,18 +72,6 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        FrameLayout heroFrame=new FrameLayout(this);heroFrame.setBackground(bg(0xff211536,20));heroFrame.setClipToOutline(true);
-        LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,dp(174));heroParams.setMargins(0,dp(6),0,dp(10));
-        heroVideo=new VideoView(this);heroVideo.setBackground(bg(0xff211536,20));
-        heroFrame.addView(heroVideo,new FrameLayout.LayoutParams(-1,-1));
-        TextView heroFallback=text("✦  YOUR NEXT SCREEN LOOK\nPremium wallpapers • Updated collection",15,Color.WHITE);
-        heroFallback.setGravity(Gravity.CENTER);heroFallback.setTypeface(null,1);heroFallback.setBackground(bg(0xff35204f,20));
-        heroFrame.addView(heroFallback,new FrameLayout.LayoutParams(-1,-1));
-        heroFallback.setVisibility(View.VISIBLE);
-        heroVideo.setOnPreparedListener(mp->{heroFallback.setVisibility(View.GONE);mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
-        heroVideo.setOnErrorListener((mp,what,extra)->{heroVideo.setVisibility(View.GONE);heroFallback.setVisibility(View.VISIBLE);return true;});
-        heroVideo.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.hero));
-        base.addView(heroFrame,heroParams);
         TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
