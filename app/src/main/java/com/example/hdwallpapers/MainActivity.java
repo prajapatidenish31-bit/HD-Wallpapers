@@ -23,6 +23,8 @@ public class MainActivity extends Activity {
     LinearLayout base, bar, grid, tabs;
     TextureView heroVideo;
     MediaPlayer backgroundPlayer;
+    Surface videoSurface;
+    boolean activityResumed=false;
     EditText search;
     String category="All";
     boolean favouritesOnly=false;
@@ -44,23 +46,33 @@ public class MainActivity extends Activity {
         }}catch(Exception ignored){}
         build();
     }
-    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());}
-    @Override protected void onPause(){stopHeroVideo();super.onPause();}
+    @Override protected void onResume(){super.onResume();activityResumed=true;if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());}
+    @Override protected void onPause(){activityResumed=false;stopHeroVideo();super.onPause();}
     void startHeroVideo(SurfaceTexture texture){
-        if(texture==null||backgroundPlayer!=null)return;
+        if(texture==null||!activityResumed||backgroundPlayer!=null)return;
+        MediaPlayer player=null;
         try{
-            backgroundPlayer=new MediaPlayer();
+            player=new MediaPlayer();
+            backgroundPlayer=player;
             android.content.res.AssetFileDescriptor afd=getResources().openRawResourceFd(R.raw.hero);
-            backgroundPlayer.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());afd.close();
-            backgroundPlayer.setSurface(new Surface(texture));
-            backgroundPlayer.setLooping(true);backgroundPlayer.setVolume(0f,0f);
-            backgroundPlayer.setOnPreparedListener(mp->mp.start());
-            backgroundPlayer.setOnErrorListener((mp,what,extra)->{stopHeroVideo();return true;});
-            backgroundPlayer.prepareAsync();
+            try{player.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());}finally{afd.close();}
+            videoSurface=new Surface(texture);
+            player.setSurface(videoSurface);
+            player.setLooping(true);player.setVolume(0f,0f);
+            player.setOnPreparedListener(mp->{
+                if(backgroundPlayer==mp&&activityResumed&&heroVideo!=null&&heroVideo.isAvailable()){
+                    try{mp.start();}catch(IllegalStateException ignored){stopHeroVideo();}
+                }else if(backgroundPlayer==mp){stopHeroVideo();}
+            });
+            player.setOnErrorListener((mp,what,extra)->{if(backgroundPlayer==mp)stopHeroVideo();return true;});
+            player.prepareAsync();
         }catch(Exception e){stopHeroVideo();}
     }
     void stopHeroVideo(){
-        if(backgroundPlayer!=null){try{if(backgroundPlayer.isPlaying())backgroundPlayer.pause();backgroundPlayer.reset();backgroundPlayer.release();}catch(Exception ignored){}backgroundPlayer=null;}
+        MediaPlayer old=backgroundPlayer;
+        backgroundPlayer=null;
+        if(old!=null){try{old.setOnPreparedListener(null);old.setOnErrorListener(null);old.reset();}catch(Exception ignored){}try{old.release();}catch(Exception ignored){}}
+        if(videoSurface!=null){try{videoSurface.release();}catch(Exception ignored){}videoSurface=null;}
     }
     int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
