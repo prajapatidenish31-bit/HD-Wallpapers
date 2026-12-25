@@ -8,6 +8,9 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
+import android.graphics.SurfaceTexture;
+import android.view.TextureView;
+import android.view.Surface;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
@@ -18,7 +21,8 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     LinearLayout base, bar, grid, tabs;
-    VideoView heroVideo;
+    TextureView heroVideo;
+    MediaPlayer backgroundPlayer;
     EditText search;
     String category="All";
     boolean favouritesOnly=false;
@@ -40,15 +44,37 @@ public class MainActivity extends Activity {
         }}catch(Exception ignored){}
         build();
     }
-    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&!heroVideo.isPlaying())heroVideo.start();}
-    @Override protected void onPause(){if(heroVideo!=null&&heroVideo.isPlaying())heroVideo.pause();super.onPause();}
+    @Override protected void onResume(){super.onResume();if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());}
+    @Override protected void onPause(){stopHeroVideo();super.onPause();}
+    void startHeroVideo(SurfaceTexture texture){
+        if(texture==null||backgroundPlayer!=null)return;
+        try{
+            backgroundPlayer=new MediaPlayer();
+            android.content.res.AssetFileDescriptor afd=getResources().openRawResourceFd(R.raw.hero);
+            backgroundPlayer.setDataSource(afd.getFileDescriptor(),afd.getStartOffset(),afd.getLength());afd.close();
+            backgroundPlayer.setSurface(new Surface(texture));
+            backgroundPlayer.setLooping(true);backgroundPlayer.setVolume(0f,0f);
+            backgroundPlayer.setOnPreparedListener(mp->mp.start());
+            backgroundPlayer.setOnErrorListener((mp,what,extra)->{stopHeroVideo();return true;});
+            backgroundPlayer.prepareAsync();
+        }catch(Exception e){stopHeroVideo();}
+    }
+    void stopHeroVideo(){
+        if(backgroundPlayer!=null){try{if(backgroundPlayer.isPlaying())backgroundPlayer.pause();backgroundPlayer.reset();backgroundPlayer.release();}catch(Exception ignored){}backgroundPlayer=null;}
+    }
     int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     TextView text(String s,int size,int color){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(17);return t;}
     void build(){
         FrameLayout root=new FrameLayout(this);
-        heroVideo=new VideoView(this);
+        heroVideo=new TextureView(this);
         heroVideo.setBackgroundColor(0xff080812);
+        heroVideo.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
+            public void onSurfaceTextureAvailable(SurfaceTexture surface,int width,int height){startHeroVideo(surface);}
+            public void onSurfaceTextureSizeChanged(SurfaceTexture surface,int width,int height){}
+            public boolean onSurfaceTextureDestroyed(SurfaceTexture surface){stopHeroVideo();return true;}
+            public void onSurfaceTextureUpdated(SurfaceTexture surface){}
+        });
         root.addView(heroVideo,new FrameLayout.LayoutParams(-1,-1));
         View shade=new View(this);shade.setBackgroundColor(0x99080812);
         root.addView(shade,new FrameLayout.LayoutParams(-1,-1));
@@ -56,9 +82,7 @@ public class MainActivity extends Activity {
         base.setBackgroundColor(Color.TRANSPARENT);
         root.addView(base,new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
-        heroVideo.setOnPreparedListener(mp->{mp.setVolume(0f,0f);mp.setLooping(true);heroVideo.start();});
-        heroVideo.setOnErrorListener((mp,what,extra)->{heroVideo.setVisibility(View.GONE);return true;});
-        heroVideo.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.hero));
+
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);brand.setOrientation(0);
         TextView mark=text("✦",28,Color.WHITE);mark.setTypeface(null,1);mark.setBackground(bg(0xff8b5cf6,16));
         brand.addView(mark,new LinearLayout.LayoutParams(dp(52),dp(52)));
@@ -73,6 +97,8 @@ public class MainActivity extends Activity {
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
         TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
+        info.setOnClickListener(v->showAppInfo());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
@@ -83,6 +109,28 @@ public class MainActivity extends Activity {
         grid=new LinearLayout(this);grid.setOrientation(1);sv.addView(grid);
         search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){render();}public void afterTextChanged(android.text.Editable e){}});
         render();
+    }
+    void showAppInfo(){
+        String[] items={"App Features","Privacy Policy"};
+        new AlertDialog.Builder(this).setTitle("Wallpaper Studio").setItems(items,(dialog,which)->{
+            if(which==0){
+                new AlertDialog.Builder(this).setTitle("App Features").setMessage(
+                    "• Browse wallpaper collections by category\\n"+
+                    "• Search wallpapers\\n"+
+                    "• Preview wallpapers before applying\\n"+
+                    "• Save favourites on this device\\n"+
+                    "• Download images to Gallery\\n"+
+                    "• Set Home screen, Lock screen or Both\\n"+
+                    "• Animated, muted background video")
+                    .setPositiveButton("OK",null).show();
+            }else{
+                new AlertDialog.Builder(this).setTitle("Privacy Policy").setMessage(
+                    "Last updated: 25 December 2026\\n\\n"+
+                    "Wallpaper Studio does not require an account. The app does not collect or sell personal information. Favourites are stored locally on your device. Wallpaper images are saved only when you choose Download. The app uses Android wallpaper and media features to apply or save images. No analytics or advertising SDK is included in this app build.\\n\\n"+
+                    "For privacy questions, contact the app developer through the app's store listing.")
+                    .setPositiveButton("OK",null).show();
+            }
+        }).show();
     }
     Bitmap load(Wall w){try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){return BitmapFactory.decodeStream(in);}catch(Exception e){return null;}}
     void render(){
