@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
         TextView heart=text("♡",27,0xffd8b4fe);heart.setBackground(bg(0xff211b32,16));
         brand.addView(heart,new LinearLayout.LayoutParams(dp(46),dp(46)));
         heart.setContentDescription("Favourites");
-        heart.setOnClickListener(v->{category="Favourites";favouritesOnly=true;render();});
+        heart.setOnClickListener(v->{category="Favourites";favouritesOnly=true;render();maybeShowInterstitial();});
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
         String[] names={"All","Nature","Cars","Animals","Anime","Abstract","Space","Favourites"};
-        for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();});}
+        for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();maybeShowInterstitial();});}
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
         grid=new LinearLayout(this);grid.setOrientation(1);sv.addView(grid);
@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
         String[] items={"Privacy Policy","Ad Privacy & Consent","App Features","Ads Information","Ad-free Option","About App"};
         new AlertDialog.Builder(this).setTitle("Settings")
             .setItems(items,(dialog,which)->{
+                maybeShowInterstitial();
                 if(which==0){
                     showPrivacyPolicy();
                 }else if(which==1){
@@ -451,8 +452,8 @@ public class MainActivity extends Activity {
         Button save=button("Download");save.setOnClickListener(v->saveImage(w,bmp));
         Button set=button("Set wallpaper");set.setOnClickListener(v->setWallpaper(w,bmp,d));
         actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
-        // Count wallpaper opens and show a test interstitial on the second
-        // preview, subject to the frequency cap and ad availability.
+        // Count meaningful feature opens and show an interstitial after
+        // two opens, subject to the two-minute cooldown and ad availability.
         maybeShowInterstitial();
         d.setContentView(l);
         d.show();
