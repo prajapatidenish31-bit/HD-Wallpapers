@@ -160,15 +160,22 @@ public class MainActivity extends Activity {
         TextView title=text("WALLPAPER",19,Color.WHITE);title.setTypeface(null,1);title.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         TextView brandSub=text("STUDIO  •  4K COLLECTION",9,0xffa99acb);brandSub.setGravity(Gravity.LEFT);
         brandWords.addView(title);brandWords.addView(brandSub);brand.addView(brandWords,new LinearLayout.LayoutParams(0,-2,1));
+        TextView settings=text("⚙",24,Color.WHITE);settings.setBackground(bg(0xff211b32,16));
+        LinearLayout.LayoutParams setIconParams=new LinearLayout.LayoutParams(dp(46),dp(46));
+        setIconParams.setMargins(0,0,dp(8),0);
+        brand.addView(settings,setIconParams);
+        settings.setContentDescription("Settings");
+        settings.setOnClickListener(v->showSettings());
         TextView heart=text("♡",27,0xffd8b4fe);heart.setBackground(bg(0xff211b32,16));
-        brand.addView(heart,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        brand.addView(heart,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        heart.setContentDescription("Favourites");
         heart.setOnClickListener(v->{category="Favourites";favouritesOnly=true;render();});
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
         TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY  •  AD SETTINGS",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
-        info.setOnClickListener(v->showAppInfo());
+        info.setOnClickListener(v->showSettings());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
@@ -187,29 +194,40 @@ public class MainActivity extends Activity {
         search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){render();}public void afterTextChanged(android.text.Editable e){}});
         render();
     }
-    void showAppInfo(){
-        String[] items={"App Features","Privacy Policy","Ad Privacy Settings","Ad-free option"};
-        new AlertDialog.Builder(this).setTitle("Wallpaper Studio").setItems(items,(dialog,which)->{
-            if(which==0){
-                new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                    "• Browse wallpaper collections by category\\n"+
-                    "• Search and preview wallpapers\\n"+
-                    "• Save favourites on this device\\n"+
-                    "• Download images to Gallery\\n"+
-                    "• Set Home screen, Lock screen or Both\\n"+
-                    "• Animated, muted background video\\n"+
-                    "• Ads are optional to load and never block wallpaper features")
-                    .setPositiveButton("OK",null).show();
-            }else if(which==1){
-                showPrivacyPolicy();
-            }else if(which==2){
-                showAdPrivacyOptions();
-            }else{
-                new AlertDialog.Builder(this).setTitle("Ad-free experience")
-                    .setMessage("An ad-free option is planned for a future update. No purchase is available in this version.")
-                    .setPositiveButton("OK",null).show();
-            }
-        }).show();
+    void showSettings(){
+        String[] items={"Privacy Policy","Ad Privacy & Consent","App Features","Ads Information","Ad-free Option","About App"};
+        new AlertDialog.Builder(this).setTitle("Settings")
+            .setItems(items,(dialog,which)->{
+                if(which==0){
+                    showPrivacyPolicy();
+                }else if(which==1){
+                    showAdPrivacyOptions();
+                }else if(which==2){
+                    new AlertDialog.Builder(this).setTitle("App Features").setMessage(
+                        "• Browse wallpapers by category\\n"+
+                        "• Search and preview wallpapers\\n"+
+                        "• Save favourite wallpapers on this device\\n"+
+                        "• Download wallpapers to Gallery\\n"+
+                        "• Set Home screen, Lock screen or Both\\n"+
+                        "• Animated muted background video\\n"+
+                        "• App remains usable if an ad is unavailable.")
+                        .setPositiveButton("OK",null).show();
+                }else if(which==3){
+                    new AlertDialog.Builder(this).setTitle("Ads Information").setMessage(
+                        "This build uses Google's official test ad units. Test ads do not generate earnings. Ads may include banner, interstitial and app-open formats. Ads depend on internet connection, consent status and ad availability. Wallpaper features remain available when ads fail to load.")
+                        .setPositiveButton("OK",null).show();
+                }else if(which==4){
+                    new AlertDialog.Builder(this).setTitle("Ad-free Option").setMessage(
+                        "An ad-free option is planned for a future update. No purchase or subscription is available in this version.")
+                        .setPositiveButton("OK",null).show();
+                }else{
+                    String version="Unknown";
+                    try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
+                    new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nBrowse, preview, save and set wallpapers with a motion background.")
+                        .setPositiveButton("OK",null).show();
+                }
+            }).show();
     }
     void showPrivacyPolicy(){
         new AlertDialog.Builder(this).setTitle("Privacy Policy")
