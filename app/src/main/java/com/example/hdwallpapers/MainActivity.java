@@ -318,12 +318,11 @@ public class MainActivity extends Activity {
             });
     }
     void maybeShowInterstitial(){
-        previewsClosed++;
         long now=SystemClock.elapsedRealtime();
-        // Show at a natural transition after every second wallpaper preview,
-        // with a two-minute cooldown to avoid excessive interruptions.
-        if(previewsClosed<2||now-lastInterstitialAt<120000L||interstitialAd==null)return;
-        previewsClosed=0;
+        // Attempt an interstitial whenever a wallpaper preview or supported
+        // feature is opened. Keep a two-minute cooldown and let the app work
+        // normally whenever an ad is unavailable.
+        if(now-lastInterstitialAt<120000L||interstitialAd==null)return;
         lastInterstitialAt=now;
         InterstitialAd ad=interstitialAd;interstitialAd=null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback(){
