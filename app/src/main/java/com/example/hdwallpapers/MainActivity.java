@@ -26,6 +26,12 @@ import com.google.android.gms.ads.*;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.gms.ads.appopen.AppOpenAd;
+import com.google.android.gms.ads.appopen.AppOpenAd.AppOpenAdLoadCallback;
 import com.google.android.ump.*;
 
 public class MainActivity extends Activity {
@@ -44,6 +50,16 @@ public class MainActivity extends Activity {
     LinearLayout adContainer;
     ProgressBar adLoading;
     AdView bannerAd;
+    InterstitialAd interstitialAd;
+    AppOpenAd appOpenAd;
+    boolean appOpenShowing=false;
+    boolean hasStartedOnce=false;
+    boolean wasBackgrounded=false;
+    int previewsClosed=0;
+    long lastInterstitialAt=0L;
+    long lastAppOpenAt=0L;
+    static final String TEST_INTERSTITIAL_ID="ca-app-pub-3940256099942544/1033173712";
+    static final String TEST_APP_OPEN_ID="ca-app-pub-3940256099942544/9257395921";
     ConsentInformation consentInformation;
     boolean adsInitialized=false;
     static final boolean TEST_ADS=true;
@@ -65,8 +81,16 @@ public class MainActivity extends Activity {
         }}catch(Exception ignored){}
         build();
         fetchOnlineWallpapers();
+        startConsentFlow();
     }
-    @Override protected void onResume(){super.onResume();activityResumed=true;if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());}
+    @Override protected void onResume(){
+        super.onResume();
+        activityResumed=true;
+        if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());
+        if(hasStartedOnce)wasBackgrounded=true;
+        hasStartedOnce=true;
+        if(adsInitialized&&wasBackgrounded){wasBackgrounded=false;showAppOpenAdIfReady();}
+    }
     @Override protected void onPause(){activityResumed=false;stopHeroVideo();super.onPause();}
     void startHeroVideo(SurfaceTexture texture){
         if(texture==null||!activityResumed||backgroundPlayer!=null)return;
@@ -229,7 +253,11 @@ public class MainActivity extends Activity {
     void initializeAds(){
         if(adsInitialized||!consentInformation.canRequestAds())return;
         adsInitialized=true;
-        MobileAds.initialize(this,status->mainHandler.post(this::loadBannerAd));
+        MobileAds.initialize(this,status->mainHandler.post(()->{
+            loadBannerAd();
+            loadInterstitialAd();
+            loadAppOpenAd();
+        }));
     }
     void loadBannerAd(){
         if(isFinishing()||adContainer==null)return;
@@ -258,6 +286,45 @@ public class MainActivity extends Activity {
             adContainer.setVisibility(View.GONE);
             if(bannerAd!=null){bannerAd.destroy();bannerAd=null;}
         }
+    }
+    void loadInterstitialAd(){
+        if(!consentInformation.canRequestAds())return;
+        InterstitialAd.load(this,TEST_INTERSTITIAL_ID,new AdRequest.Builder().build(),
+            new InterstitialAdLoadCallback(){
+                @Override public void onAdLoaded(InterstitialAd ad){interstitialAd=ad;}
+                @Override public void onAdFailedToLoad(LoadAdError error){interstitialAd=null;}
+            });
+    }
+    void maybeShowInterstitial(){
+        previewsClosed++;
+        long now=SystemClock.elapsedRealtime();
+        if(previewsClosed<4||now-lastInterstitialAt<180000L||interstitialAd==null)return;
+        previewsClosed=0;
+        lastInterstitialAt=now;
+        InterstitialAd ad=interstitialAd;interstitialAd=null;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+            @Override public void onAdDismissedFullScreenContent(){loadInterstitialAd();}
+            @Override public void onAdFailedToShowFullScreenContent(AdError error){loadInterstitialAd();}
+        });
+        if(!isFinishing())ad.show(this);
+    }
+    void loadAppOpenAd(){
+        if(!consentInformation.canRequestAds()||appOpenAd!=null)return;
+        AppOpenAd.load(this,TEST_APP_OPEN_ID,new AdRequest.Builder().build(),
+            new AppOpenAdLoadCallback(){
+                @Override public void onAdLoaded(AppOpenAd ad){appOpenAd=ad;}
+                @Override public void onAdFailedToLoad(LoadAdError error){appOpenAd=null;}
+            });
+    }
+    void showAppOpenAdIfReady(){
+        long now=SystemClock.elapsedRealtime();
+        if(appOpenAd==null||appOpenShowing||isFinishing()||now-lastAppOpenAt<300000L){loadAppOpenAd();return;}
+        AppOpenAd ad=appOpenAd;appOpenAd=null;appOpenShowing=true;lastAppOpenAt=now;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback(){
+            @Override public void onAdDismissedFullScreenContent(){appOpenShowing=false;loadAppOpenAd();}
+            @Override public void onAdFailedToShowFullScreenContent(AdError error){appOpenShowing=false;loadAppOpenAd();}
+        });
+        ad.show(this);
     }
     @Override protected void onDestroy(){
         if(bannerAd!=null){bannerAd.destroy();bannerAd=null;}
@@ -347,7 +414,9 @@ public class MainActivity extends Activity {
         Button save=button("Download");save.setOnClickListener(v->saveImage(w,bmp));
         Button set=button("Set wallpaper");set.setOnClickListener(v->setWallpaper(w,bmp,d));
         actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
-        d.setContentView(l);d.show();
+        d.setContentView(l);
+        d.setOnDismissListener(dialog->maybeShowInterstitial());
+        d.show();
     }
     Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setTextSize(11);b.setBackground(bg(0xff29213e,14));return b;}
     void setWallpaper(Wall w,Bitmap bmp,Dialog d){
