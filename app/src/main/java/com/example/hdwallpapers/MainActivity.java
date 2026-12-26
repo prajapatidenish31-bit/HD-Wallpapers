@@ -80,7 +80,6 @@ public class MainActivity extends Activity {
     void build(){
         FrameLayout root=new FrameLayout(this);
         heroVideo=new TextureView(this);
-        heroVideo.setBackgroundColor(0xff080812);
         heroVideo.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
             public void onSurfaceTextureAvailable(SurfaceTexture surface,int width,int height){startHeroVideo(surface);}
             public void onSurfaceTextureSizeChanged(SurfaceTexture surface,int width,int height){}
