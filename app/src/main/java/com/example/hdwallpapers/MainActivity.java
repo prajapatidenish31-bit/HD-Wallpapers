@@ -6,6 +6,7 @@ import android.content.*;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.graphics.SurfaceTexture;
@@ -61,12 +62,25 @@ public class MainActivity extends Activity {
             player.setLooping(true);player.setVolume(0f,0f);
             player.setOnPreparedListener(mp->{
                 if(backgroundPlayer==mp&&activityResumed&&heroVideo!=null&&heroVideo.isAvailable()){
+                    applyVideoCrop(mp.getVideoWidth(),mp.getVideoHeight());
                     try{mp.start();}catch(IllegalStateException ignored){stopHeroVideo();}
                 }else if(backgroundPlayer==mp){stopHeroVideo();}
             });
             player.setOnErrorListener((mp,what,extra)->{if(backgroundPlayer==mp)stopHeroVideo();return true;});
             player.prepareAsync();
         }catch(Exception e){stopHeroVideo();}
+    }
+    void applyVideoCrop(int videoWidth,int videoHeight){
+        if(heroVideo==null||videoWidth<=0||videoHeight<=0)return;
+        int viewWidth=heroVideo.getWidth(),viewHeight=heroVideo.getHeight();
+        if(viewWidth<=0||viewHeight<=0)return;
+        float scale=Math.max((float)viewWidth/videoWidth,(float)viewHeight/videoHeight);
+        float dx=(viewWidth-videoWidth*scale)/2f;
+        float dy=(viewHeight-videoHeight*scale)/2f;
+        Matrix matrix=new Matrix();
+        matrix.setScale(scale,scale);
+        matrix.postTranslate(dx,dy);
+        heroVideo.setTransform(matrix);
     }
     void stopHeroVideo(){
         MediaPlayer old=backgroundPlayer;
