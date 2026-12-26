@@ -53,6 +53,8 @@ public class MainActivity extends Activity {
     InterstitialAd interstitialAd;
     AppOpenAd appOpenAd;
     boolean appOpenShowing=false;
+    boolean appOpenPending=false;
+    boolean hasShownAppOpen=false;
     boolean hasStartedOnce=false;
     boolean wasBackgrounded=false;
     int previewsClosed=0;
@@ -87,9 +89,9 @@ public class MainActivity extends Activity {
         super.onResume();
         activityResumed=true;
         if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());
-        if(hasStartedOnce)wasBackgrounded=true;
+        if(hasStartedOnce){wasBackgrounded=true;appOpenPending=true;}
         hasStartedOnce=true;
-        if(adsInitialized&&wasBackgrounded){wasBackgrounded=false;showAppOpenAdIfReady();}
+        if(adsInitialized&&appOpenPending)showAppOpenAdIfReady();
     }
     @Override protected void onPause(){activityResumed=false;stopHeroVideo();super.onPause();}
     void startHeroVideo(SurfaceTexture texture){
@@ -253,6 +255,7 @@ public class MainActivity extends Activity {
     void initializeAds(){
         if(adsInitialized||!consentInformation.canRequestAds())return;
         adsInitialized=true;
+        if(!hasShownAppOpen)appOpenPending=true;
         MobileAds.initialize(this,status->mainHandler.post(()->{
             loadBannerAd();
             loadInterstitialAd();
@@ -312,14 +315,28 @@ public class MainActivity extends Activity {
         if(!consentInformation.canRequestAds()||appOpenAd!=null)return;
         AppOpenAd.load(this,TEST_APP_OPEN_ID,new AdRequest.Builder().build(),
             new AppOpenAdLoadCallback(){
-                @Override public void onAdLoaded(AppOpenAd ad){appOpenAd=ad;}
+                @Override public void onAdLoaded(AppOpenAd ad){
+                    appOpenAd=ad;
+                    if(activityResumed&&appOpenPending)showAppOpenAdIfReady();
+                }
                 @Override public void onAdFailedToLoad(LoadAdError error){appOpenAd=null;}
             });
     }
     void showAppOpenAdIfReady(){
         long now=SystemClock.elapsedRealtime();
-        if(appOpenAd==null||appOpenShowing||isFinishing()||now-lastAppOpenAt<300000L){loadAppOpenAd();return;}
-        AppOpenAd ad=appOpenAd;appOpenAd=null;appOpenShowing=true;lastAppOpenAt=now;
+        if(!appOpenPending||appOpenShowing||isFinishing()||!activityResumed)return;
+        if(lastAppOpenAt>0L&&now-lastAppOpenAt<300000L){
+            appOpenPending=false;
+            loadAppOpenAd();
+            return;
+        }
+        if(appOpenAd==null){loadAppOpenAd();return;}
+        AppOpenAd ad=appOpenAd;
+        appOpenAd=null;
+        appOpenShowing=true;
+        appOpenPending=false;
+        hasShownAppOpen=true;
+        lastAppOpenAt=now;
         ad.setFullScreenContentCallback(new FullScreenContentCallback(){
             @Override public void onAdDismissedFullScreenContent(){appOpenShowing=false;loadAppOpenAd();}
             @Override public void onAdFailedToShowFullScreenContent(AdError error){appOpenShowing=false;loadAppOpenAd();}
