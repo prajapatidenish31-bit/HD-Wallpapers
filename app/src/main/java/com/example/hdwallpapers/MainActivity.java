@@ -301,7 +301,9 @@ public class MainActivity extends Activity {
     void maybeShowInterstitial(){
         previewsClosed++;
         long now=SystemClock.elapsedRealtime();
-        if(previewsClosed<4||now-lastInterstitialAt<180000L||interstitialAd==null)return;
+        // Show at a natural transition after every second wallpaper preview,
+        // with a two-minute cooldown to avoid excessive interruptions.
+        if(previewsClosed<2||now-lastInterstitialAt<120000L||interstitialAd==null)return;
         previewsClosed=0;
         lastInterstitialAt=now;
         InterstitialAd ad=interstitialAd;interstitialAd=null;
@@ -309,7 +311,7 @@ public class MainActivity extends Activity {
             @Override public void onAdDismissedFullScreenContent(){loadInterstitialAd();}
             @Override public void onAdFailedToShowFullScreenContent(AdError error){loadInterstitialAd();}
         });
-        if(!isFinishing())ad.show(this);
+        if(!isFinishing())ad.show(MainActivity.this);
     }
     void loadAppOpenAd(){
         if(!consentInformation.canRequestAds()||appOpenAd!=null)return;
@@ -431,8 +433,10 @@ public class MainActivity extends Activity {
         Button save=button("Download");save.setOnClickListener(v->saveImage(w,bmp));
         Button set=button("Set wallpaper");set.setOnClickListener(v->setWallpaper(w,bmp,d));
         actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
+        // Count wallpaper opens and show a test interstitial on the second
+        // preview, subject to the frequency cap and ad availability.
+        maybeShowInterstitial();
         d.setContentView(l);
-        d.setOnDismissListener(dialog->maybeShowInterstitial());
         d.show();
     }
     Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setTextSize(11);b.setBackground(bg(0xff29213e,14));return b;}
