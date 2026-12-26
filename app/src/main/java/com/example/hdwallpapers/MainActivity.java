@@ -18,7 +18,10 @@ import android.provider.MediaStore;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
+import java.net.*;
+import org.json.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
     LinearLayout base, bar, grid, tabs;
@@ -30,9 +33,12 @@ public class MainActivity extends Activity {
     String category="All";
     boolean favouritesOnly=false;
     ArrayList<Wall> all=new ArrayList<>();
+    Map<String,Bitmap> imageCache=new ConcurrentHashMap<>();
+    ExecutorService imagePool=Executors.newFixedThreadPool(4);
+    Handler mainHandler=new Handler(Looper.getMainLooper());
     HashSet<String> favourites=new HashSet<>();
     int purple=Color.rgb(182,108,255);
-    class Wall { String cat,name; Wall(String c,String n){cat=c;name=n;} }
+    class Wall { String cat,name,url; Wall(String c,String n){cat=c;name=n;url=null;} Wall(String c,String n,String u){cat=c;name=n;url=u;} }
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
         favourites=new HashSet<>(getPreferences(0).getStringSet("favs",new HashSet<String>()));
@@ -46,6 +52,7 @@ public class MainActivity extends Activity {
             all.add(new Wall(c,n));
         }}catch(Exception ignored){}
         build();
+        fetchOnlineWallpapers();
     }
     @Override protected void onResume(){super.onResume();activityResumed=true;if(heroVideo!=null&&heroVideo.isAvailable()&&backgroundPlayer==null)startHeroVideo(heroVideo.getSurfaceTexture());}
     @Override protected void onPause(){activityResumed=false;stopHeroVideo();super.onPause();}
@@ -157,7 +164,65 @@ public class MainActivity extends Activity {
             }
         }).show();
     }
-    Bitmap load(Wall w){try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){return BitmapFactory.decodeStream(in);}catch(Exception e){return null;}}
+    Bitmap load(Wall w){
+        if(w.url!=null)return imageCache.get(w.name);
+        try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){return BitmapFactory.decodeStream(in);}catch(Exception e){return null;}
+    }
+    String categoryFor(String n){
+        String x=n.toLowerCase(Locale.ROOT);
+        if(x.contains("car")||x.contains("porsche")||x.contains("sports")||x.contains("vehicle"))return "Cars";
+        if(x.contains("dog")||x.contains("cat")||x.contains("animal")||x.contains("chimp"))return "Animals";
+        if(x.contains("nature")||x.contains("forest")||x.contains("flower")||x.contains("mountain"))return "Nature";
+        if(x.contains("anime")||x.contains("sakura")||x.contains("samurai"))return "Anime";
+        if(x.contains("space")||x.contains("galaxy")||x.contains("planet"))return "Space";
+        return "Abstract";
+    }
+    void fetchOnlineWallpapers(){
+        new Thread(()->{
+            HttpURLConnection conn=null;
+            try{
+                URL api=new URL("https://api.github.com/repos/prajapatidenish31-bit/HD-Wallpapers/contents");
+                conn=(HttpURLConnection)api.openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(20000);
+                conn.setRequestProperty("Accept","application/vnd.github+json");
+                StringBuilder body=new StringBuilder();
+                try(BufferedReader br=new BufferedReader(new InputStreamReader(conn.getInputStream()))){String line;while((line=br.readLine())!=null)body.append(line);}
+                JSONArray files=new JSONArray(body.toString());
+                ArrayList<Wall> online=new ArrayList<>();
+                for(int i=0;i<files.length();i++){
+                    JSONObject file=files.getJSONObject(i);
+                    String name=file.optString("name","");
+                    if(!name.toLowerCase(Locale.ROOT).endsWith(".png"))continue;
+                    String url=file.optString("download_url","");
+                    if(url.isEmpty())continue;
+                    String title=name.substring(0,name.length()-4);
+                    online.add(new Wall(categoryFor(title),title,url));
+                }
+                mainHandler.post(()->{
+                    for(Wall w:online){
+                        boolean exists=false;for(Wall old:all)if(old.name.equals(w.name)){exists=true;break;}
+                        if(!exists)all.add(w);
+                    }
+                    render();
+                });
+            }catch(Exception e){mainHandler.post(()->Toast.makeText(this,"Online wallpapers could not load. Check internet.",Toast.LENGTH_LONG).show());}
+            finally{if(conn!=null)conn.disconnect();}
+        }).start();
+    }
+    void loadRemote(Wall w,ImageView target){
+        if(w.url==null||imageCache.containsKey(w.name))return;
+        target.setTag(w.name);
+        imagePool.execute(()->{
+            HttpURLConnection c=null;Bitmap bmp=null;
+            try{
+                c=(HttpURLConnection)new URL(w.url).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(20000);
+                try(InputStream in=c.getInputStream()){bmp=BitmapFactory.decodeStream(in);}
+            }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+            if(bmp!=null){
+                imageCache.put(w.name,bmp);Bitmap ready=bmp;
+                mainHandler.post(()->{if(w.name.equals(target.getTag()))target.setImageBitmap(ready);});
+            }
+        });
+    }
     void render(){
         if(grid==null)return;grid.removeAllViews();
         ArrayList<Wall> shown=new ArrayList<>();String q=search.getText().toString().toLowerCase(Locale.ROOT);
@@ -165,7 +230,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
                 FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
-                ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);iv.setImageBitmap(load(w));tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
+                ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);else if(w.url!=null)loadRemote(w,iv);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
                 TextView name=text(w.name.replace('_',' ').toUpperCase(Locale.ROOT),10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
                 FrameLayout.LayoutParams label=new FrameLayout.LayoutParams(-1,dp(34),Gravity.BOTTOM);label.setMargins(dp(7),0,dp(7),dp(7));tile.addView(name,label);
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
