@@ -22,6 +22,11 @@ import java.net.*;
 import org.json.*;
 import java.util.*;
 import java.util.concurrent.*;
+import com.google.android.gms.ads.*;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.ump.*;
 
 public class MainActivity extends Activity {
     LinearLayout base, bar, grid, tabs;
@@ -36,6 +41,13 @@ public class MainActivity extends Activity {
     Map<String,Bitmap> imageCache=new ConcurrentHashMap<>();
     ExecutorService imagePool=Executors.newFixedThreadPool(4);
     Handler mainHandler=new Handler(Looper.getMainLooper());
+    LinearLayout adContainer;
+    ProgressBar adLoading;
+    AdView bannerAd;
+    ConsentInformation consentInformation;
+    boolean adsInitialized=false;
+    static final boolean TEST_ADS=true;
+    static final String TEST_BANNER_ID="ca-app-pub-3940256099942544/6300978111";
     HashSet<String> favourites=new HashSet<>();
     int purple=Color.rgb(182,108,255);
     class Wall { String cat,name,url; Wall(String c,String n){cat=c;name=n;url=null;} Wall(String c,String n,String u){cat=c;name=n;url=u;} }
@@ -129,7 +141,7 @@ public class MainActivity extends Activity {
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
         TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
-        TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
+        TextView info=text("APP FEATURES  •  PRIVACY POLICY  •  AD SETTINGS",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showAppInfo());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
@@ -139,30 +151,118 @@ public class MainActivity extends Activity {
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
         grid=new LinearLayout(this);grid.setOrientation(1);sv.addView(grid);
+        adContainer=new LinearLayout(this);adContainer.setOrientation(1);adContainer.setGravity(Gravity.CENTER);
+        adContainer.setPadding(0,dp(6),0,dp(6));adContainer.setBackgroundColor(0xff10101c);
+        adLoading=new ProgressBar(this);adLoading.setIndeterminate(true);
+        TextView adLabel=text("Ad loading…",10,0xffaaa0bd);
+        adContainer.addView(adLoading,new LinearLayout.LayoutParams(dp(24),dp(24)));
+        adContainer.addView(adLabel,new LinearLayout.LayoutParams(-1,dp(22)));
+        base.addView(adContainer,new LinearLayout.LayoutParams(-1,dp(76)));
         search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){render();}public void afterTextChanged(android.text.Editable e){}});
         render();
     }
     void showAppInfo(){
-        String[] items={"App Features","Privacy Policy"};
+        String[] items={"App Features","Privacy Policy","Ad Privacy Settings","Ad-free option"};
         new AlertDialog.Builder(this).setTitle("Wallpaper Studio").setItems(items,(dialog,which)->{
             if(which==0){
                 new AlertDialog.Builder(this).setTitle("App Features").setMessage(
                     "• Browse wallpaper collections by category\\n"+
-                    "• Search wallpapers\\n"+
-                    "• Preview wallpapers before applying\\n"+
+                    "• Search and preview wallpapers\\n"+
                     "• Save favourites on this device\\n"+
                     "• Download images to Gallery\\n"+
                     "• Set Home screen, Lock screen or Both\\n"+
-                    "• Animated, muted background video")
+                    "• Animated, muted background video\\n"+
+                    "• Ads are optional to load and never block wallpaper features")
                     .setPositiveButton("OK",null).show();
+            }else if(which==1){
+                showPrivacyPolicy();
+            }else if(which==2){
+                showAdPrivacyOptions();
             }else{
-                new AlertDialog.Builder(this).setTitle("Privacy Policy").setMessage(
-                    "Last updated: 25 December 2026\\n\\n"+
-                    "Wallpaper Studio does not require an account. The app does not collect or sell personal information. Favourites are stored locally on your device. Wallpaper images are saved only when you choose Download. The app uses Android wallpaper and media features to apply or save images. No analytics or advertising SDK is included in this app build.\\n\\n"+
-                    "For privacy questions, contact the app developer through the app's store listing.")
+                new AlertDialog.Builder(this).setTitle("Ad-free experience")
+                    .setMessage("An ad-free option is planned for a future update. No purchase is available in this version.")
                     .setPositiveButton("OK",null).show();
             }
         }).show();
+    }
+    void showPrivacyPolicy(){
+        new AlertDialog.Builder(this).setTitle("Privacy Policy")
+            .setMessage("Last updated: 26 December 2026\\n\\n"+
+                "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. Wallpaper images are requested from the project's public GitHub repository, so your device connects to GitHub to retrieve them.\\n\\n"+
+                "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides an Ad Privacy Settings entry point when required. This build uses Google's official test ad identifiers only; test ads are not live advertisements and do not generate earnings.\\n\\n"+
+                "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
+                "For details about Google's data practices, review Google’s Privacy Policy at https://policies.google.com/privacy. A public developer contact and hosted privacy-policy URL should be added before publishing on an app store.")
+            .setPositiveButton("OK",null).show();
+    }
+    void startConsentFlow(){
+        consentInformation=UserMessagingPlatform.getConsentInformation(this);
+        ConsentRequestParameters params=new ConsentRequestParameters.Builder().build();
+        consentInformation.requestConsentInfoUpdate(this,params,
+            ()->UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,formError->{
+                updatePrivacyEntry();
+                if(consentInformation.canRequestAds())initializeAds();
+            }),
+            requestError->{
+                updatePrivacyEntry();
+                if(consentInformation.canRequestAds())initializeAds();
+            });
+        if(consentInformation.canRequestAds())initializeAds();
+    }
+    void updatePrivacyEntry(){
+        // The Ad Privacy Settings menu entry remains available; UMP displays a form only when required.
+    }
+    void showAdPrivacyOptions(){
+        if(consentInformation==null){
+            Toast.makeText(this,"Privacy settings are not ready yet.",Toast.LENGTH_SHORT).show();return;
+        }
+        if(consentInformation.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED){
+            UserMessagingPlatform.showPrivacyOptionsForm(this,formError->{
+                if(formError!=null)Toast.makeText(this,"Could not open privacy settings.",Toast.LENGTH_SHORT).show();
+                if(consentInformation.canRequestAds())initializeAds();
+            });
+        }else{
+            new AlertDialog.Builder(this).setTitle("Ad Privacy Settings")
+                .setMessage("No additional privacy choices are currently required by the consent settings available for this app.")
+                .setPositiveButton("OK",null).show();
+        }
+    }
+    void initializeAds(){
+        if(adsInitialized||!consentInformation.canRequestAds())return;
+        adsInitialized=true;
+        MobileAds.initialize(this,status->mainHandler.post(this::loadBannerAd));
+    }
+    void loadBannerAd(){
+        if(isFinishing()||adContainer==null)return;
+        try{
+            int widthDp=(int)(getResources().getDisplayMetrics().widthPixels/getResources().getDisplayMetrics().density)-32;
+            AdSize size=AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this,Math.max(1,widthDp));
+            bannerAd=new AdView(this);
+            bannerAd.setAdUnitId(TEST_BANNER_ID);
+            bannerAd.setAdSize(size);
+            bannerAd.setAdListener(new AdListener(){
+                @Override public void onAdLoaded(){
+                    adLoading.setVisibility(View.GONE);
+                    adContainer.setVisibility(View.VISIBLE);
+                }
+                @Override public void onAdFailedToLoad(LoadAdError error){
+                    adContainer.setVisibility(View.GONE);
+                    if(bannerAd!=null){bannerAd.destroy();bannerAd=null;}
+                }
+            });
+            adContainer.removeAllViews();
+            adContainer.addView(adLoading,new LinearLayout.LayoutParams(dp(24),dp(24)));
+            adLoading.setVisibility(View.VISIBLE);
+            adContainer.addView(bannerAd,new LinearLayout.LayoutParams(-1,size.getHeightInPixels(this)));
+            bannerAd.loadAd(new AdRequest.Builder().build());
+        }catch(Exception e){
+            adContainer.setVisibility(View.GONE);
+            if(bannerAd!=null){bannerAd.destroy();bannerAd=null;}
+        }
+    }
+    @Override protected void onDestroy(){
+        if(bannerAd!=null){bannerAd.destroy();bannerAd=null;}
+        if(imagePool!=null)imagePool.shutdownNow();
+        super.onDestroy();
     }
     Bitmap load(Wall w){
         if(w.url!=null)return imageCache.get(w.name);
