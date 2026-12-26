@@ -60,12 +60,11 @@ public class MainActivity extends Activity {
     int previewsClosed=0;
     long lastInterstitialAt=0L;
     long lastAppOpenAt=0L;
-    static final String TEST_INTERSTITIAL_ID="ca-app-pub-3940256099942544/1033173712";
-    static final String TEST_APP_OPEN_ID="ca-app-pub-3940256099942544/9257395921";
+    static final String REAL_INTERSTITIAL_ID="ca-app-pub-8257091892649516/3918574296";
+    static final String REAL_APP_OPEN_ID="ca-app-pub-8257091892649516/1802391898";
     ConsentInformation consentInformation;
     boolean adsInitialized=false;
-    static final boolean TEST_ADS=true;
-    static final String TEST_BANNER_ID="ca-app-pub-3940256099942544/6300978111";
+    static final String REAL_BANNER_ID="ca-app-pub-8257091892649516/5945651039";
     HashSet<String> favourites=new HashSet<>();
     int purple=Color.rgb(182,108,255);
     class Wall { String cat,name,url; Wall(String c,String n){cat=c;name=n;url=null;} Wall(String c,String n,String u){cat=c;name=n;url=u;} }
@@ -174,7 +173,7 @@ public class MainActivity extends Activity {
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
         TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
-        TextView info=text("APP FEATURES  •  PRIVACY POLICY  •  AD SETTINGS",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
+        TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
@@ -195,7 +194,7 @@ public class MainActivity extends Activity {
         render();
     }
     void showSettings(){
-        String[] items={"Privacy Policy","Ad Privacy & Consent","App Features","Ads Information","Ad-free Option","About App"};
+        String[] items={"Privacy Policy","Privacy Settings","App Features","About App"};
         new AlertDialog.Builder(this).setTitle("Settings")
             .setItems(items,(dialog,which)->{
                 maybeShowInterstitial();
@@ -213,14 +212,6 @@ public class MainActivity extends Activity {
                         "• Animated muted background video\\n"+
                         "• App remains usable if an ad is unavailable.")
                         .setPositiveButton("OK",null).show();
-                }else if(which==3){
-                    new AlertDialog.Builder(this).setTitle("Ads Information").setMessage(
-                        "This build uses Google's official test ad units. Test ads do not generate earnings. Ads may include banner, interstitial and app-open formats. Ads depend on internet connection, consent status and ad availability. Wallpaper features remain available when ads fail to load.")
-                        .setPositiveButton("OK",null).show();
-                }else if(which==4){
-                    new AlertDialog.Builder(this).setTitle("Ad-free Option").setMessage(
-                        "An ad-free option is planned for a future update. No purchase or subscription is available in this version.")
-                        .setPositiveButton("OK",null).show();
                 }else{
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
@@ -234,7 +225,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Privacy Policy")
             .setMessage("Last updated: 26 December 2026\\n\\n"+
                 "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. Wallpaper images are requested from the project's public GitHub repository, so your device connects to GitHub to retrieve them.\\n\\n"+
-                "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides an Ad Privacy Settings entry point when required. This build uses Google's official test ad identifiers only; test ads are not live advertisements and do not generate earnings.\\n\\n"+
+                "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides an Ad Privacy Settings entry point when required. The app may display Google Mobile Ads, subject to consent choices, network availability and Google ad delivery.\\n\\n"+
                 "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
                 "For details about Google's data practices, review Google’s Privacy Policy at https://policies.google.com/privacy. A public developer contact and hosted privacy-policy URL should be added before publishing on an app store.")
             .setPositiveButton("OK",null).show();
