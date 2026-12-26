@@ -18,8 +18,8 @@ jobs:
       - name: Prepare hero video
         run: |
           mkdir -p app/src/main/res/raw
-          python -m pip install --quiet gdown
-          gdown --fuzzy "https://drive.google.com/file/d/1urH4T_0rvY1rPNVXcROHGhFtxNOFHI-7/view?usp=sharing" -O app/src/main/res/raw/hero.mp4
+          python -m pip install --quiet --upgrade gdown
+          gdown "1urH4T_0rvY1rPNVXcROHGhFtxNOFHI-7" -O app/src/main/res/raw/hero.mp4
           test -s app/src/main/res/raw/hero.mp4
           file app/src/main/res/raw/hero.mp4
       - name: Build APK
