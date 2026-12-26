@@ -18,10 +18,10 @@ jobs:
       - name: Prepare hero video
         run: |
           mkdir -p app/src/main/res/raw
-          if [ ! -s app/src/main/res/raw/hero.mp4 ]; then
-            curl -L --fail --retry 3 "https://freestockfootagearchive.com/wp-content/uploads/2020/06/Abstract-purple-liquid-dark-motion-background.mp4" -o app/src/main/res/raw/hero.mp4
-          fi
+          python -m pip install --quiet gdown
+          gdown --fuzzy "https://drive.google.com/file/d/1urH4T_0rvY1rPNVXcROHGhFtxNOFHI-7/view?usp=sharing" -O app/src/main/res/raw/hero.mp4
           test -s app/src/main/res/raw/hero.mp4
+          file app/src/main/res/raw/hero.mp4
       - name: Build APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
