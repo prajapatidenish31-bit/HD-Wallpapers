@@ -318,12 +318,9 @@ public class MainActivity extends Activity {
             });
     }
     void maybeShowInterstitial(){
-        long now=SystemClock.elapsedRealtime();
-        // Attempt an interstitial whenever a wallpaper preview or supported
-        // feature is opened. Keep a two-minute cooldown and let the app work
-        // normally whenever an ad is unavailable.
-        if(now-lastInterstitialAt<120000L||interstitialAd==null)return;
-        lastInterstitialAt=now;
+        // Cooldown disabled: show a loaded interstitial at supported
+        // natural transitions. Ads are still skipped when none is loaded.
+        if(interstitialAd==null)return;
         InterstitialAd ad=interstitialAd;interstitialAd=null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback(){
             @Override public void onAdDismissedFullScreenContent(){loadInterstitialAd();}
