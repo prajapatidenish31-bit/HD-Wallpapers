@@ -278,7 +278,7 @@ public class MainActivity extends Activity {
             int widthDp=(int)(getResources().getDisplayMetrics().widthPixels/getResources().getDisplayMetrics().density)-32;
             AdSize size=AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this,Math.max(1,widthDp));
             bannerAd=new AdView(this);
-            bannerAd.setAdUnitId(TEST_BANNER_ID);
+            bannerAd.setAdUnitId(REAL_BANNER_ID);
             bannerAd.setAdSize(size);
             bannerAd.setAdListener(new AdListener(){
                 @Override public void onAdLoaded(){
@@ -302,7 +302,7 @@ public class MainActivity extends Activity {
     }
     void loadInterstitialAd(){
         if(!consentInformation.canRequestAds())return;
-        InterstitialAd.load(this,TEST_INTERSTITIAL_ID,new AdRequest.Builder().build(),
+        InterstitialAd.load(this,REAL_INTERSTITIAL_ID,new AdRequest.Builder().build(),
             new InterstitialAdLoadCallback(){
                 @Override public void onAdLoaded(InterstitialAd ad){interstitialAd=ad;}
                 @Override public void onAdFailedToLoad(LoadAdError error){interstitialAd=null;}
@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
     }
     void loadAppOpenAd(){
         if(!consentInformation.canRequestAds()||appOpenAd!=null)return;
-        AppOpenAd.load(this,TEST_APP_OPEN_ID,new AdRequest.Builder().build(),
+        AppOpenAd.load(this,REAL_APP_OPEN_ID,new AdRequest.Builder().build(),
             new AppOpenAdLoadCallback(){
                 @Override public void onAdLoaded(AppOpenAd ad){
                     appOpenAd=ad;
