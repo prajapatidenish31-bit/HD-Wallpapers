@@ -1,17 +1,21 @@
-HD Wallpapers - Android source project
+Wallpaper Studio — Android project
 
-Features:
-- 18 original wallpapers bundled in app assets; works offline.
-- Categories: Nature, Cars, Animals, Anime, Abstract, Space.
-- Search, full-screen preview, favourites (saved locally).
-- Set wallpaper for Home screen / Lock screen / both.
-- Save wallpaper to Pictures/HD Wallpapers.
+Package: com.denish.wallpaperstudio
+Version: 1.2 (versionCode 3)
+
+Current features:
+- Wallpaper gallery populated from PNG files in the public GitHub repository.
+- Categories, search, full-screen preview and local favourites.
+- Download wallpapers and set Home screen / Lock screen / both.
+- Muted looping hero video downloaded by the GitHub Actions build workflow.
+- Google Mobile Ads and UMP consent flow.
+
+Important publishing checks:
+- Wallpaper image rights and permission for redistribution must be confirmed before public release.
+- Add a public privacy-policy URL and developer contact details before store submission.
+- A signed release APK requires the GitHub Actions secrets SIGNING_KEY_BASE64,
+  RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD.
+- Do not share signing secrets in chat or commit them to this repository.
 
 Build:
-1. Open this folder in Android Studio.
-2. Let Gradle sync.
-3. Build > Build Bundle(s) / APK(s) > Build APK(s).
-4. APK appears under app/build/outputs/apk/debug/app-debug.apk.
-
-Note: This ZIP is the Android source project, not a compiled APK.
-The project uses Android Gradle Plugin 8.7.3 and compileSdk 35.
+GitHub Actions builds a debug APK and, when signing secrets are valid, a signed release APK.
