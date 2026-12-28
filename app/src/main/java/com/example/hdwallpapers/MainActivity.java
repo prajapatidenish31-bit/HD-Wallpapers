@@ -1,4 +1,4 @@
-package com.example.hdwallpapers;
+package com.denish.wallpaperstudio;
 
 import android.app.*;
 import android.app.WallpaperManager;
