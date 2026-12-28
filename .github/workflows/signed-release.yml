@@ -21,6 +21,14 @@ jobs:
         run: |
           test -n "$SIGNING_KEY_BASE64"
           echo "$SIGNING_KEY_BASE64" | base64 --decode > app/release-key.jks
+      - name: Detect signing key alias
+        id: keystore
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        run: |
+          alias=$(keytool -list -v -keystore app/release-key.jks -storepass "$RELEASE_STORE_PASSWORD" | awk -F': ' '/Alias name:/{print $2; exit}')
+          test -n "$alias"
+          echo "alias=$alias" >> "$GITHUB_OUTPUT"
       - name: Prepare hero video
         run: |
           mkdir -p app/src/main/res/raw
@@ -31,7 +39,7 @@ jobs:
         env:
           RELEASE_STORE_FILE: release-key.jks
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_ALIAS: ${{ steps.keystore.outputs.alias }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: gradle assembleRelease
       - uses: actions/upload-artifact@v4
