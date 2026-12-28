@@ -391,7 +391,7 @@ public class MainActivity extends Activity {
                 for(int i=0;i<files.length();i++){
                     JSONObject file=files.getJSONObject(i);
                     String name=file.optString("name","");
-                    if(!name.toLowerCase(Locale.ROOT).endsWith(".png"))continue;
+                    if(!name.toLowerCase(Locale.ROOT).endsWith(".jpg"))continue;
                     String url=file.optString("download_url","");
                     if(url.isEmpty())continue;
                     String title=name.substring(0,name.length()-4);
