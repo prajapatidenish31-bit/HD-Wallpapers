@@ -222,12 +222,20 @@ public class MainActivity extends Activity {
             }).show();
     }
     void showPrivacyPolicy(){
-        new AlertDialog.Builder(this).setTitle("Privacy Policy")
-            .setMessage("Last updated: 26 December 2026\\n\\n"+
-                "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. Wallpaper images are requested from the project's public GitHub repository, so your device connects to GitHub to retrieve them.\\n\\n"+
-                "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides an Ad Privacy Settings entry point when required. The app may display Google Mobile Ads, subject to consent choices, network availability and Google ad delivery.\\n\\n"+
-                "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
-                "For details about Google's data practices, review Google’s Privacy Policy at https://policies.google.com/privacy. A public developer contact and hosted privacy-policy URL should be added before publishing on an app store.")
+        TextView policy=text(
+            "Last updated: 28 December 2026\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. Wallpaper images are requested from the project's public GitHub repository, so your device connects to GitHub to retrieve them.\\n\\n"+
+            "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
+            "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
+            "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
+            "Google privacy policy: https://policies.google.com/privacy\\n"+
+            "Support: https://github.com/prajapatidenish31-bit/HD-Wallpapers/issues",13,Color.WHITE);
+        policy.setGravity(Gravity.LEFT);
+        policy.setPadding(dp(20),dp(12),dp(20),dp(12));
+        policy.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
+        policy.setLinkTextColor(0xffc4a7ff);
+        policy.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+        new AlertDialog.Builder(this).setTitle("Privacy Policy").setView(policy)
             .setPositiveButton("OK",null).show();
     }
     void startConsentFlow(){
