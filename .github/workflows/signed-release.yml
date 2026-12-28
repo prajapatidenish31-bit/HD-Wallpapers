@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p app/src/main/res/raw
           python -m pip install --quiet --upgrade gdown
-          gdown "1urH4T_0rvY1rPNVXcROHGhFtxNOFHI-7" -O app/src/main/res/raw/hero.mp4
+          gdown "1tvecTN8dcyYWhlW0ij_oRjsrYl9lozj2" -O app/src/main/res/raw/hero.mp4
           test -s app/src/main/res/raw/hero.mp4
       - name: Build signed release APK
         env:
