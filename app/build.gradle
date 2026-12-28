@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.example.hdwallpapers'
+    namespace 'com.denish.wallpaperstudio'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.example.hdwallpapers'
+        applicationId 'com.denish.wallpaperstudio'
         minSdk 23
         targetSdk 35
         versionCode 2
@@ -14,7 +14,7 @@ android {
             storeFile file(System.getenv('RELEASE_STORE_FILE') ?: 'release-key.jks')
             storePassword System.getenv('RELEASE_STORE_PASSWORD') ?: ''
             // This is the alias created in wallpaper-studio-release.jks.
-            keyAlias 'wallpaperstudio'
+            keyAlias System.getenv('RELEASE_KEY_ALIAS') ?: 'wallpaperstudio'
             keyPassword System.getenv('RELEASE_KEY_PASSWORD') ?: ''
         }
     }
