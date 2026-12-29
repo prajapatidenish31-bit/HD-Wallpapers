@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("33 ORIGINAL DESIGNS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("40 WALLPAPERS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         LinearLayout discovery=new LinearLayout(this);discovery.setOrientation(0);discovery.setGravity(Gravity.CENTER_VERTICAL);
@@ -206,13 +206,13 @@ public class MainActivity extends Activity {
     }
     void addOriginalCollection(){
         String[][] items={
-            {"Abstract","abstract_blue_pink_smoke","abstract_golden_curves","abstract_neon_controller","abstract_neon_waves","abstract_red_black_flow"},
-            {"Animals","animals_blue_butterfly","animals_kitten","animals_lion","animals_neon_butterfly"},
-            {"Anime","anime_original_city_silhouette"},
-            {"Cars","cars_blue_sports_car","cars_red_black_supercar"},
-            {"Scenic","city_dubai_night","gaming_neon_controller"},
-            {"Nature","nature_alpine_lake","nature_aurora","nature_dewy_green_leaves","nature_forest_waterfall","nature_golden_pier","nature_green_leaves","nature_lotus","nature_mountain_sunrise","nature_orange_moon_birds","nature_orange_moon_tree","nature_palm_sunset","nature_pink_lotus","nature_red_rose","nature_snow_mountain_cabin","nature_sunset_pier","nature_tropical_beach"},
-            {"Space","space_moon_ocean","space_ringed_planet","space_spiral_galaxy"}
+            {"Abstract","01_02_golden_curve","01_05_purple_smoke","05_04_blue_cosmic_smoke","05_05_neon_triangle","05_06_zen_stones"},
+            {"Animals","01_01_butterfly_neon","01_06_crowned_lion","01_07_blue_panther","02_01_white_tiger","02_02_moon_wolf","02_03_black_cat"},
+            {"Anime","02_04_anime_silver_hair","02_05_anime_red_moon","02_06_anime_headband","02_07_anime_dark_hair","03_01_anime_purple_girl","04_05_pink_torii"},
+            {"Cars","03_02_night_city_car","03_03_blue_sports_car","03_04_red_sports_car"},
+            {"Scenic","01_04_moonlit_lake","03_05_city_skyline","03_06_mountain_road","03_07_sunset_mountain_lake","04_01_seaside_cabin","04_02_moonlit_palm_beach","04_03_snowy_mountain","04_04_forest_waterfall"},
+            {"Nature","01_03_red_rose","04_06_dark_green_leaves","04_07_moonlit_lotus","05_07_red_flower","06_01_purple_flower","06_02_pink_tulips","06_03_blue_rose","06_04_moonlit_daisies","06_05_red_spider_lily"},
+            {"Space","05_01_spiral_galaxy","05_02_astronaut_earth","05_03_ringed_planet"}
         };
         for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
     }
@@ -325,13 +325,13 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Explore 33 locally generated wallpaper designs\\n"+
+                        "• Explore 40 bundled wallpaper designs\\n"+
                         "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\\n"+
                         "• Search, preview and customize colour moods or add your own text\\n"+
                         "• Save favourite wallpapers and revisit recently viewed designs\\n"+
                         "• View image dimensions and download wallpapers to Gallery\\n"+
                         "• Set Home screen, Lock screen or Both\\n"+
-                        "• Original artwork is generated inside the app and works offline\\n"+
+                        "• Wallpaper collection is bundled inside the app and works offline\\n"+
                         "• Animated muted background video\\n"+
                         "• App remains usable if an ad is unavailable.")
                         .setPositiveButton("OK",null).show();
@@ -339,11 +339,11 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 33 locally generated offline designs; customize colours, add your own text and revisit recent wallpapers.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 40 bundled offline wallpapers; customize colours, add your own text and revisit recent wallpapers.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
-                        .setMessage("This version creates 33 wallpaper designs locally using Wallpaper Studio's built-in artwork renderer. It does not bundle Lummi images or third-party stock-photo wallpaper files. The motion-background video is a separate app asset.")
+                        .setMessage("This release bundles 40 wallpaper image files. The motion-background video is a separate app asset. The publisher is responsible for confirming the usage and distribution rights for every bundled image.")
                         .setPositiveButton("OK",null).show();
                 }
             }).show();
@@ -351,7 +351,7 @@ public class MainActivity extends Activity {
     void showPrivacyPolicy(){
         TextView policy=text(
             "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 33 wallpaper designs are generated locally by the app's built-in artwork renderer and work offline. This release does not bundle Lummi images or third-party stock-photo wallpaper files.\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app bundles 40 wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
             "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
