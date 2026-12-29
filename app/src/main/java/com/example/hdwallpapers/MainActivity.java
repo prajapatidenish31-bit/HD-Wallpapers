@@ -178,6 +178,14 @@ public class MainActivity extends Activity {
         TextView sub=text("33 ORIGINAL DESIGNS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
+        LinearLayout discovery=new LinearLayout(this);discovery.setOrientation(0);discovery.setGravity(Gravity.CENTER_VERTICAL);
+        TextView surprise=text("✦ Surprise me",12,Color.WHITE);surprise.setGravity(Gravity.CENTER);surprise.setBackground(bg(0xff302344,18));
+        TextView daily=text("☀ Wallpaper of the Day",12,Color.WHITE);daily.setGravity(Gravity.CENTER);daily.setBackground(bg(0xff302344,18));
+        LinearLayout.LayoutParams discoveryItem=new LinearLayout.LayoutParams(0,dp(38),1);discoveryItem.setMargins(0,0,dp(8),0);
+        discovery.addView(surprise,discoveryItem);LinearLayout.LayoutParams dailyItem=new LinearLayout.LayoutParams(0,dp(38),1);discovery.addView(daily,dailyItem);
+        base.addView(discovery,new LinearLayout.LayoutParams(-1,dp(42)));
+        surprise.setOnClickListener(v->openRandomWallpaper());
+        daily.setOnClickListener(v->openWallpaperOfTheDay());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
@@ -518,7 +526,7 @@ public class MainActivity extends Activity {
             boolean specialMatch=(!favouritesOnly||favourites.contains(w.name))&&(!category.equals("Recently Viewed")||recent.contains(w.name));
             if(categoryMatch&&specialMatch&&w.name.replace('_',' ').contains(q))shown.add(w);
         }
-        for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
+        for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row,new LinearLayout.LayoutParams(-1,-2));
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
                 FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
                 ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
@@ -527,6 +535,20 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
         }
         if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffaaaaaa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
+    }
+    void openRandomWallpaper(){
+        if(all.isEmpty())return;
+        Wall chosen=all.get(new Random().nextInt(all.size()));
+        category="All";favouritesOnly=false;search.setText("");
+        preview(chosen);
+    }
+    void openWallpaperOfTheDay(){
+        if(all.isEmpty())return;
+        Calendar calendar=Calendar.getInstance();
+        int day=calendar.get(Calendar.DAY_OF_YEAR);
+        Wall chosen=all.get(day%all.size());
+        category="All";favouritesOnly=false;search.setText("");
+        preview(chosen);
     }
     void preview(Wall w){
         Bitmap bmp=loadFull(w);if(bmp==null)return;
