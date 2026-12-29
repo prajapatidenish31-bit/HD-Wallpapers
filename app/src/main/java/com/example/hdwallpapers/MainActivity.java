@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
         for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
     }
     Bitmap createOriginalArtwork(Wall w){
-        final int width=720,height=1280;
+        final int width=480,height=854;
         Bitmap bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(bitmap); Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         int seed=Math.abs(w.name.hashCode());
@@ -311,7 +311,7 @@ public class MainActivity extends Activity {
     void showPrivacyPolicy(){
         TextView policy=text(
             "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. Wallpaper images are requested from the project's public GitHub repository, so your device connects to GitHub to retrieve them.\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 20 wallpaper designs are original illustrations generated locally by the app and work offline. No third-party wallpaper files are downloaded or fetched from GitHub.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
             "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
