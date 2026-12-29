@@ -6,7 +6,7 @@ Version 1.3 changes:
 - Replaces the previous unverified third-party wallpaper files with 20 original illustrated designs generated locally by the app.
 - Six collections: Nature (4), Cars (4), Animals (3), Space (3), Abstract (3), Scenic (3).
 - Wallpaper artwork works offline; no wallpaper image requests are made to GitHub or stock-photo services.
-- Adds a colour-mood studio: Original, Warm Glow, Cool Night, Black & White, and Violet Dream.
+- Adds a wallpaper studio with five colour moods and user-added text overlays.
 - Keeps search, favourites, preview, Gallery download, and Home / Lock / Both wallpaper setting.
 - Keeps the optional muted looping hero video.
 - Limits interstitial ads to one per three minutes; the app remains usable if ads fail.
