@@ -475,7 +475,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
                 FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
-                ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);else if(w.url!=null)loadRemote(w,iv);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
+                ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
                 TextView name=text(w.name.replace('_',' ').toUpperCase(Locale.ROOT),10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
                 FrameLayout.LayoutParams label=new FrameLayout.LayoutParams(-1,dp(34),Gravity.BOTTOM);label.setMargins(dp(7),0,dp(7),dp(7));tile.addView(name,label);
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
@@ -492,8 +492,7 @@ public class MainActivity extends Activity {
         Button save=button("Download");save.setOnClickListener(v->saveImage(w,bmp));
         Button set=button("Set wallpaper");set.setOnClickListener(v->setWallpaper(w,bmp,d));
         actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
-        // Count meaningful feature opens and show an interstitial after
-        // two opens, subject to the two-minute cooldown and ad availability.
+        // Full-screen ads are limited by the global three-minute cooldown.
         Bitmap[] chosen={bmp};
         Button studio=button("Studio");studio.setOnClickListener(v->openWallpaperStudio(w,bmp,image,chosen));
         actions.addView(studio,new LinearLayout.LayoutParams(0,dp(52),1));
