@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
             });
             player.setOnErrorListener((mp,what,extra)->{android.util.Log.e("WallpaperStudioVideo","Background video playback failed: "+what+"/"+extra);if(backgroundPlayer==mp)stopHeroVideo();return true;});
             player.prepareAsync();
-        }catch(Exception e){stopHeroVideo();}
+        }catch(Exception e){android.util.Log.e("WallpaperStudioVideo","Unable to start background video",e);stopHeroVideo();}
     }
     void applyVideoCrop(int videoWidth,int videoHeight){
         if(heroVideo==null||videoWidth<=0||videoHeight<=0)return;
@@ -208,10 +208,11 @@ public class MainActivity extends Activity {
         };
         for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
     }
-    Bitmap createOriginalArtwork(Wall w){
+    Bitmap createOriginalArtwork(Wall w){return createOriginalArtwork(w,480,854);}
+    Bitmap createOriginalArtwork(Wall w,int outputWidth,int outputHeight){
         final int width=480,height=854;
-        Bitmap bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
-        Canvas c=new Canvas(bitmap); Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Bitmap bitmap=Bitmap.createBitmap(outputWidth,outputHeight,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(bitmap);c.scale((float)outputWidth/width,(float)outputHeight/height); Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         int seed=Math.abs(w.name.hashCode());
         int[][] palettes={
             {0xff071b2b,0xff155b68,0xff8bc7ad},
@@ -491,8 +492,14 @@ public class MainActivity extends Activity {
         try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){
             loaded=BitmapFactory.decodeStream(in);
         }catch(Exception ignored){}
-        if(loaded==null)loaded=createOriginalArtwork(w);
+        if(loaded==null)loaded=createOriginalArtwork(w,240,427);
         imageCache.put(w.name,loaded);
+        return loaded;
+    }
+    Bitmap loadFull(Wall w){
+        Bitmap loaded=null;
+        try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){loaded=BitmapFactory.decodeStream(in);}catch(Exception ignored){}
+        if(loaded==null)loaded=createOriginalArtwork(w,480,854);
         return loaded;
     }
     String categoryFor(String n){
@@ -523,7 +530,7 @@ public class MainActivity extends Activity {
         if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffaaaaaa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
     }
     void preview(Wall w){
-        Bitmap bmp=load(w);if(bmp==null)return;
+        Bitmap bmp=loadFull(w);if(bmp==null)return;
         recent.remove(w.name);recent.add(0,w.name);while(recent.size()>10)recent.remove(recent.size()-1);
         getPreferences(0).edit().putString("recent",android.text.TextUtils.join(",",recent)).apply();
         Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
