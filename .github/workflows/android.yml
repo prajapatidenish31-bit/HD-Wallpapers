@@ -15,13 +15,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Prepare hero video
+      - name: Prepare original wallpapers
         run: |
+          sudo apt-get update
+          sudo apt-get install -y 7zip
+          python -m pip install --quiet --upgrade gdown
+          mkdir -p /tmp/wallpaper-source app/src/main/assets/wallpapers
+          gdown "1_aH_mHsITAwTSNRLwzVSQZWsCn7Sp-Tk" -O /tmp/wallpaper-source/wallpapers.rar
+          7zz x /tmp/wallpaper-source/wallpapers.rar -o/tmp/wallpaper-source/extracted
+          find /tmp/wallpaper-source/extracted -type f -iname '*.jpg' -exec cp {} app/src/main/assets/wallpapers/ \;
+          count=$(find app/src/main/assets/wallpapers -maxdepth 1 -type f -iname '*.jpg' | wc -l)
+          echo "Prepared $count wallpaper images"
+          test "$count" -eq 33
+      - name: Prepare and validate hero video
+        run: |
+          sudo apt-get install -y ffmpeg
           mkdir -p app/src/main/res/raw
           python -m pip install --quiet --upgrade gdown
           gdown "1tvecTN8dcyYWhlW0ij_oRjsrYl9lozj2" -O app/src/main/res/raw/hero.mp4
           test -s app/src/main/res/raw/hero.mp4
-          file app/src/main/res/raw/hero.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 app/src/main/res/raw/hero.mp4
       - name: Build APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
