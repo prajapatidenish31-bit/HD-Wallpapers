@@ -73,11 +73,14 @@ public class MainActivity extends Activity {
     boolean adsInitialized=false;
     static final String REAL_BANNER_ID="ca-app-pub-8257091892649516/5945651039";
     HashSet<String> favourites=new HashSet<>();
+    ArrayList<String> recent=new ArrayList<>();
     int purple=Color.rgb(182,108,255);
     class Wall { String cat,name,url; Wall(String c,String n){cat=c;name=n;url=null;} Wall(String c,String n,String u){cat=c;name=n;url=u;} }
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
         favourites=new HashSet<>(getPreferences(0).getStringSet("favs",new HashSet<String>()));
+        String recentSaved=getPreferences(0).getString("recent","");
+        if(!recentSaved.isEmpty())recent.addAll(Arrays.asList(recentSaved.split(",")));
         addOriginalCollection();
         build();
         startConsentFlow();
@@ -102,13 +105,14 @@ public class MainActivity extends Activity {
             videoSurface=new Surface(texture);
             player.setSurface(videoSurface);
             player.setLooping(true);player.setVolume(0f,0f);
+            player.setOnVideoSizeChangedListener((mp,width,height)->applyVideoCrop(width,height));
             player.setOnPreparedListener(mp->{
                 if(backgroundPlayer==mp&&activityResumed&&heroVideo!=null&&heroVideo.isAvailable()){
                     applyVideoCrop(mp.getVideoWidth(),mp.getVideoHeight());
                     try{mp.start();}catch(IllegalStateException ignored){stopHeroVideo();}
                 }else if(backgroundPlayer==mp){stopHeroVideo();}
             });
-            player.setOnErrorListener((mp,what,extra)->{if(backgroundPlayer==mp)stopHeroVideo();return true;});
+            player.setOnErrorListener((mp,what,extra)->{android.util.Log.e("WallpaperStudioVideo","Background video playback failed: "+what+"/"+extra);if(backgroundPlayer==mp)stopHeroVideo();return true;});
             player.prepareAsync();
         }catch(Exception e){stopHeroVideo();}
     }
@@ -136,6 +140,7 @@ public class MainActivity extends Activity {
     void build(){
         FrameLayout root=new FrameLayout(this);
         heroVideo=new TextureView(this);
+        heroVideo.setOpaque(false);
         heroVideo.setSurfaceTextureListener(new TextureView.SurfaceTextureListener(){
             public void onSurfaceTextureAvailable(SurfaceTexture surface,int width,int height){startHeroVideo(surface);}
             public void onSurfaceTextureSizeChanged(SurfaceTexture surface,int width,int height){}
@@ -176,7 +181,7 @@ public class MainActivity extends Activity {
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
-        String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Favourites"};
+        String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Anime","Recently Viewed","Favourites"};
         for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();maybeShowInterstitial();});}
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
@@ -312,11 +317,11 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Explore 33 original wallpapers\\n"+
-                        "• Browse Nature, Cars, Animals, Space, Abstract and Scenic collections\\n"+
+                        "• Explore 33 locally generated wallpaper designs\\n"+
+                        "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\\n"+
                         "• Search, preview and customize colour moods or add your own text\\n"+
-                        "• Save favourite wallpapers on this device\\n"+
-                        "• Download wallpapers to Gallery\\n"+
+                        "• Save favourite wallpapers and revisit recently viewed designs\\n"+
+                        "• View image dimensions and download wallpapers to Gallery\\n"+
                         "• Set Home screen, Lock screen or Both\\n"+
                         "• Original artwork is generated inside the app and works offline\\n"+
                         "• Animated muted background video\\n"+
@@ -326,11 +331,11 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 33 offline wallpapers; customize colours and add your own text.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 33 locally generated offline designs; customize colours, add your own text and revisit recent wallpapers.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
-                        .setMessage("This version includes 33 original wallpaper images. They are drawn by Wallpaper Studio's own Java artwork renderer on your device. No third-party stock-photo wallpapers are bundled or downloaded. The motion-background video is a separate asset.")
+                        .setMessage("This version creates 33 wallpaper designs locally using Wallpaper Studio's built-in artwork renderer. It does not bundle Lummi images or third-party stock-photo wallpaper files. The motion-background video is a separate app asset.")
                         .setPositiveButton("OK",null).show();
                 }
             }).show();
@@ -338,7 +343,7 @@ public class MainActivity extends Activity {
     void showPrivacyPolicy(){
         TextView policy=text(
             "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 33 wallpaper images are bundled with the app and work offline. No third-party wallpaper files are downloaded or fetched from GitHub.\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 33 wallpaper designs are generated locally by the app's built-in artwork renderer and work offline. This release does not bundle Lummi images or third-party stock-photo wallpaper files.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
             "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
@@ -502,7 +507,11 @@ public class MainActivity extends Activity {
     void render(){
         if(grid==null)return;grid.removeAllViews();
         ArrayList<Wall> shown=new ArrayList<>();String q=search.getText().toString().toLowerCase(Locale.ROOT);
-        for(Wall w:all) if((category.equals("All")||favouritesOnly||w.cat.equals(category))&&(!favouritesOnly||favourites.contains(w.name))&&w.name.replace('_',' ').contains(q))shown.add(w);
+        for(Wall w:all){
+            boolean categoryMatch=category.equals("All")||favouritesOnly||category.equals("Recently Viewed")||w.cat.equals(category);
+            boolean specialMatch=(!favouritesOnly||favourites.contains(w.name))&&(!category.equals("Recently Viewed")||recent.contains(w.name));
+            if(categoryMatch&&specialMatch&&w.name.replace('_',' ').contains(q))shown.add(w);
+        }
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row);
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
                 FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
@@ -515,8 +524,13 @@ public class MainActivity extends Activity {
     }
     void preview(Wall w){
         Bitmap bmp=load(w);if(bmp==null)return;
+        recent.remove(w.name);recent.add(0,w.name);while(recent.size()>10)recent.remove(recent.size()-1);
+        getPreferences(0).edit().putString("recent",android.text.TextUtils.join(",",recent)).apply();
         Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(24),dp(16),dp(18));l.setBackgroundColor(0xff080812);
+        TextView imageDetails=text(w.name.replace('_',' ')+"  •  "+w.cat+"  •  "+bmp.getWidth()+" × "+bmp.getHeight()+" px",11,0xffc4bdd4);
+        imageDetails.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        l.addView(imageDetails,new LinearLayout.LayoutParams(-1,dp(34)));
         ImageView image=new ImageView(this);image.setImageBitmap(bmp);image.setScaleType(ImageView.ScaleType.CENTER_CROP);l.addView(image,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout actions=new LinearLayout(this);actions.setOrientation(0);
         Button fav=button(favourites.contains(w.name)?"♥ Saved":"♡ Favourite");fav.setOnClickListener(v->{if(favourites.contains(w.name))favourites.remove(w.name);else favourites.add(w.name);getPreferences(0).edit().putStringSet("favs",new HashSet<>(favourites)).apply();fav.setText(favourites.contains(w.name)?"♥ Saved":"♡ Favourite");});
