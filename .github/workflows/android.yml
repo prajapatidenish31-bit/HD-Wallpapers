@@ -15,18 +15,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Prepare original wallpapers
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y p7zip-full
-          python -m pip install --quiet --upgrade gdown
-          mkdir -p /tmp/wallpaper-source app/src/main/assets/wallpapers
-          gdown "1_aH_mHsITAwTSNRLwzVSQZWsCn7Sp-Tk" -O /tmp/wallpaper-source/wallpapers.rar
-          7z x /tmp/wallpaper-source/wallpapers.rar -o/tmp/wallpaper-source/extracted
-          find /tmp/wallpaper-source/extracted -type f -iname '*.jpg' -exec cp {} app/src/main/assets/wallpapers/ \;
-          count=$(find app/src/main/assets/wallpapers -maxdepth 1 -type f -iname '*.jpg' | wc -l)
-          echo "Prepared $count wallpaper images"
-          test "$count" -eq 33
       - name: Prepare and validate hero video
         run: |
           sudo apt-get install -y ffmpeg
