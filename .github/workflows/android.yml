@@ -18,7 +18,7 @@ jobs:
       - name: Prepare and validate hero video
         run: |
           sudo apt-get install -y ffmpeg
-          mkdir -p app/src/main/res/raw
+          mkdir -p /tmp/wallpaper-source app/src/main/res/raw
           python -m pip install --quiet --upgrade gdown
           gdown "1tvecTN8dcyYWhlW0ij_oRjsrYl9lozj2" -O /tmp/wallpaper-source/hero-source
           test -s /tmp/wallpaper-source/hero-source
