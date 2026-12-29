@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("20 ORIGINAL DESIGNS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("33 ORIGINAL WALLPAPERS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
@@ -193,12 +193,13 @@ public class MainActivity extends Activity {
     }
     void addOriginalCollection(){
         String[][] items={
-            {"Nature","nature_aurora_lake","nature_mountain_sunrise","nature_tropical_palm","nature_lotus_pond"},
-            {"Cars","cars_neon_supercar","cars_midnight_track","cars_sunset_coupe","cars_future_road"},
-            {"Animals","animals_fox_forest","animals_wolf_moon","animals_butterfly_garden"},
-            {"Space","space_ringed_world","space_nebula_orbit","space_moonrise"},
-            {"Abstract","abstract_liquid_chrome","abstract_violet_flow","abstract_geometric_glow"},
-            {"Scenic","scenic_coastal_cliffs","scenic_desert_dunes","scenic_city_rain"}
+            {"Abstract","abstract_blue_pink_smoke","abstract_golden_curves","abstract_neon_controller","abstract_neon_waves","abstract_red_black_flow"},
+            {"Animals","animals_blue_butterfly","animals_kitten","animals_lion","animals_neon_butterfly"},
+            {"Anime","anime_original_city_silhouette"},
+            {"Cars","cars_blue_sports_car","cars_red_black_supercar"},
+            {"Scenic","city_dubai_night","gaming_neon_controller"},
+            {"Nature","nature_alpine_lake","nature_aurora","nature_dewy_green_leaves","nature_forest_waterfall","nature_golden_pier","nature_green_leaves","nature_lotus","nature_mountain_sunrise","nature_orange_moon_birds","nature_orange_moon_tree","nature_palm_sunset","nature_pink_lotus","nature_red_rose","nature_snow_mountain_cabin","nature_sunset_pier","nature_tropical_beach"},
+            {"Space","space_moon_ocean","space_ringed_planet","space_spiral_galaxy"}
         };
         for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
     }
@@ -311,7 +312,7 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Explore 20 original illustrated wallpapers\\n"+
+                        "• Explore 33 original wallpapers\\n"+
                         "• Browse Nature, Cars, Animals, Space, Abstract and Scenic collections\\n"+
                         "• Search, preview and customize colour moods or add your own text\\n"+
                         "• Save favourite wallpapers on this device\\n"+
@@ -325,11 +326,11 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 20 original offline designs; customize colours and add your own text.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 33 offline wallpapers; customize colours and add your own text.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
-                        .setMessage("This version includes 20 original illustrated wallpaper designs. They are drawn by Wallpaper Studio's own Java artwork renderer on your device. No third-party stock-photo wallpapers are bundled or downloaded. The motion-background video is a separate asset.")
+                        .setMessage("This version includes 33 original wallpaper images. They are drawn by Wallpaper Studio's own Java artwork renderer on your device. No third-party stock-photo wallpapers are bundled or downloaded. The motion-background video is a separate asset.")
                         .setPositiveButton("OK",null).show();
                 }
             }).show();
@@ -337,7 +338,7 @@ public class MainActivity extends Activity {
     void showPrivacyPolicy(){
         TextView policy=text(
             "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 20 wallpaper designs are original illustrations generated locally by the app and work offline. No third-party wallpaper files are downloaded or fetched from GitHub.\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The 33 wallpaper images are bundled with the app and work offline. No third-party wallpaper files are downloaded or fetched from GitHub.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
             "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
@@ -481,9 +482,13 @@ public class MainActivity extends Activity {
     Bitmap load(Wall w){
         Bitmap cached=imageCache.get(w.name);
         if(cached!=null)return cached;
-        Bitmap generated=createOriginalArtwork(w);
-        imageCache.put(w.name,generated);
-        return generated;
+        Bitmap loaded=null;
+        try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){
+            loaded=BitmapFactory.decodeStream(in);
+        }catch(Exception ignored){}
+        if(loaded==null)loaded=createOriginalArtwork(w);
+        imageCache.put(w.name,loaded);
+        return loaded;
     }
     String categoryFor(String n){
         String x=n.toLowerCase(Locale.ROOT);
