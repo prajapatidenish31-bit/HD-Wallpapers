@@ -6,7 +6,7 @@ import android.content.*;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Matrix;
+import android.graphics.Matrix;\nimport android.graphics.Canvas;\nimport android.graphics.Paint;\nimport android.graphics.Path;\nimport android.graphics.RectF;\nimport android.graphics.LinearGradient;\nimport android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.graphics.SurfaceTexture;
@@ -71,17 +71,8 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
         favourites=new HashSet<>(getPreferences(0).getStringSet("favs",new HashSet<String>()));
-        try { for(String f:getAssets().list("wallpapers")) if(f.endsWith(".jpg")) {
-            String n=f.substring(0,f.length()-4);
-            String c=n.startsWith("misty")||n.startsWith("green")||n.startsWith("sunset")?"Nature":
-              n.startsWith("neon_sports")||n.startsWith("night_road")||n.startsWith("red_speed")?"Cars":
-              n.startsWith("wolf")||n.startsWith("tiger")||n.startsWith("butterfly")?"Animals":
-              n.startsWith("sakura")||n.startsWith("samurai")||n.startsWith("dream")?"Anime":
-              n.startsWith("fluid")||n.startsWith("purple")||n.startsWith("neon_orbit")?"Abstract":"Space";
-            all.add(new Wall(c,n));
-        }}catch(Exception ignored){}
+        addOriginalCollection();
         build();
-        fetchOnlineWallpapers();
         startConsentFlow();
     }
     @Override protected void onResume(){
@@ -157,7 +148,7 @@ public class MainActivity extends Activity {
         brand.addView(mark,new LinearLayout.LayoutParams(dp(52),dp(52)));
         LinearLayout brandWords=new LinearLayout(this);brandWords.setOrientation(1);brandWords.setPadding(dp(12),0,0,0);
         TextView title=text("WALLPAPER",19,Color.WHITE);title.setTypeface(null,1);title.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
-        TextView brandSub=text("STUDIO  •  4K COLLECTION",9,0xffa99acb);brandSub.setGravity(Gravity.LEFT);
+        TextView brandSub=text("ORIGINAL ART  •  WALLPAPER LAB",9,0xffa99acb);brandSub.setGravity(Gravity.LEFT);
         brandWords.addView(title);brandWords.addView(brandSub);brand.addView(brandWords,new LinearLayout.LayoutParams(0,-2,1));
         TextView settings=text("⚙",24,Color.WHITE);settings.setBackground(bg(0xff211b32,16));
         LinearLayout.LayoutParams setIconParams=new LinearLayout.LayoutParams(dp(46),dp(46));
@@ -172,13 +163,13 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("MOTION BACKGROUND  •  SOUND OFF",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("20 ORIGINAL DESIGNS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
-        String[] names={"All","Nature","Cars","Animals","Anime","Abstract","Space","Favourites"};
+        String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Favourites"};
         for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();maybeShowInterstitial();});}
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
@@ -193,6 +184,93 @@ public class MainActivity extends Activity {
         search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){render();}public void afterTextChanged(android.text.Editable e){}});
         render();
     }
+    void addOriginalCollection(){
+        String[][] items={
+            {"Nature","nature_aurora_lake","nature_mountain_sunrise","nature_tropical_palm","nature_lotus_pond"},
+            {"Cars","cars_neon_supercar","cars_midnight_track","cars_sunset_coupe","cars_future_road"},
+            {"Animals","animals_fox_forest","animals_wolf_moon","animals_butterfly_garden"},
+            {"Space","space_ringed_world","space_nebula_orbit","space_moonrise"},
+            {"Abstract","abstract_liquid_chrome","abstract_violet_flow","abstract_geometric_glow"},
+            {"Scenic","scenic_coastal_cliffs","scenic_desert_dunes","scenic_city_rain"}
+        };
+        for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
+    }
+    Bitmap createOriginalArtwork(Wall w){
+        final int width=720,height=1280;
+        Bitmap bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
+        Canvas c=new Canvas(bitmap); Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+        int seed=Math.abs(w.name.hashCode());
+        int[][] palettes={
+            {0xff071b2b,0xff155b68,0xff8bc7ad},
+            {0xff090d20,0xff263d70,0xfff39b69},
+            {0xff171329,0xff684b86,0xfff5b6a2},
+            {0xff050b25,0xff243c7a,0xffb7a7ff},
+            {0xff160d2b,0xff743d91,0xfff3a6d5},
+            {0xff10202c,0xff426b79,0xffe7cda0}
+        };
+        int index=w.cat.equals("Nature")?0:w.cat.equals("Cars")?1:w.cat.equals("Animals")?2:w.cat.equals("Space")?3:w.cat.equals("Abstract")?4:5;
+        int[] colors=palettes[index];
+        p.setShader(new LinearGradient(0,0,width,height,colors[0],colors[1],Shader.TileMode.CLAMP));
+        c.drawRect(0,0,width,height,p);p.setShader(null);
+        Random random=new Random(seed);
+        if(w.cat.equals("Space")||w.cat.equals("Abstract")){
+            for(int i=0;i<95;i++){float x=random.nextInt(width),y=random.nextInt(height);p.setColor(0x99ffffff);p.setAlpha(80+random.nextInt(150));c.drawCircle(x,y,1+random.nextInt(3),p);}
+        }
+        if(w.cat.equals("Nature")||w.cat.equals("Scenic")){
+            p.setColor(colors[2]);c.drawCircle(500,300,105,p);
+            Path back=new Path();back.moveTo(0,760);back.lineTo(160,430);back.lineTo(300,700);back.lineTo(470,390);back.lineTo(720,760);back.close();
+            p.setColor(0xff263d50);c.drawPath(back,p);
+            Path front=new Path();front.moveTo(0,850);front.lineTo(170,620);front.lineTo(330,850);front.lineTo(520,570);front.lineTo(720,850);front.close();
+            p.setColor(0xff102c3a);c.drawPath(front,p);
+            p.setShader(new LinearGradient(0,850,0,height,0xff17465a,0xff071b2b,Shader.TileMode.CLAMP));
+            c.drawRect(0,850,width,height,p);p.setShader(null);
+            p.setColor(0x66ffffff);p.setStrokeWidth(3);
+            for(int i=0;i<9;i++){float y=900+i*38;c.drawLine(80+i*12,y,620-i*10,y+random.nextInt(16),p);}
+            if(w.name.contains("palm")){p.setColor(0xff101d25);p.setStrokeWidth(22);c.drawLine(560,900,530,350,p);for(int i=0;i<7;i++)c.drawLine(530,380,360+i*55,280+Math.abs(3-i)*25,p);}
+            if(w.name.contains("lotus")){p.setColor(0xfff1a8ce);for(int i=0;i<8;i++){c.save();c.rotate(i*45,360,900);c.drawOval(330,820,390,970,p);c.restore();}p.setColor(0xffffd66b);c.drawCircle(360,900,25,p);}
+        }else if(w.cat.equals("Cars")){
+            p.setColor(0xff111827);Path road=new Path();road.moveTo(230,650);road.lineTo(490,650);road.lineTo(720,1280);road.lineTo(0,1280);road.close();c.drawPath(road,p);
+            p.setColor(0xfff7c66b);p.setStrokeWidth(8);c.drawLine(360,720,360,1240,p);
+            p.setColor(colors[2]);RectF body=new RectF(120,760,610,940);c.drawRoundRect(body,65,65,p);
+            p.setColor(0xff101522);Path glass=new Path();glass.moveTo(220,760);glass.lineTo(300,650);glass.lineTo(490,650);glass.lineTo(560,760);glass.close();c.drawPath(glass,p);
+            p.setColor(0xff080b12);c.drawCircle(230,940,58,p);c.drawCircle(500,940,58,p);
+            p.setColor(0xffaab5c9);c.drawCircle(230,940,27,p);c.drawCircle(500,940,27,p);
+            p.setColor(0x88ffffff);p.setStrokeWidth(5);c.drawLine(160,800,570,800,p);
+        }else if(w.cat.equals("Animals")){
+            p.setColor(0xff171322);c.drawCircle(360,750,210,p);
+            p.setColor(colors[2]);Path head=new Path();head.moveTo(190,680);head.lineTo(210,450);head.lineTo(340,560);head.lineTo(390,560);head.lineTo(520,450);head.lineTo(540,680);head.quadTo(540,950,365,980);head.quadTo(190,950,190,680);head.close();c.drawPath(head,p);
+            p.setColor(0xff171322);c.drawCircle(285,720,18,p);c.drawCircle(435,720,18,p);
+            p.setColor(0xffffd8c2);c.drawCircle(360,820,25,p);
+            if(w.name.contains("butterfly")){p.setColor(0xfff6a9df);c.drawOval(100,520,340,820,p);c.drawOval(380,520,620,820,p);p.setColor(0xff171322);c.drawRoundRect(345,560,375,850,15,15,p);}
+        }else{
+            p.setColor(colors[2]);c.drawCircle(490,430,w.cat.equals("Space")?145:185,p);
+            p.setColor(0x66ffffff);p.setStrokeWidth(5);c.drawOval(210,340,680,540,p);
+            if(w.cat.equals("Space")){p.setColor(0xffe6e6ff);c.drawCircle(180,760,65,p);p.setColor(0xff8d83ba);c.drawCircle(155,740,20,p);}
+            else{p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(24);c.drawCircle(360,850,190,p);p.setStyle(Paint.Style.FILL);p.setColor(0x66ffffff);c.drawCircle(360,850,95,p);}
+        }
+        p.setShader(new LinearGradient(0,0,0,height,0x00000000,0xaa050510,Shader.TileMode.CLAMP));c.drawRect(0,0,width,height,p);p.setShader(null);
+        return bitmap;
+    }
+    Bitmap tinted(Bitmap source,int mode){
+        Bitmap out=Bitmap.createBitmap(source.getWidth(),source.getHeight(),Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(out);Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        ColorMatrix cm=new ColorMatrix();
+        if(mode==1){cm.set(new float[]{1.08f,0,0,0,18,0,1.02f,0,0,8,0,0,0.88f,0,0,0,0,0,1,0});}
+        else if(mode==2){cm.set(new float[]{0.86f,0,0,0,0,0,0.96f,0,0,8,0,0,1.16f,0,0,0,0,0,1,0});}
+        else if(mode==3){cm.setSaturation(0);}
+        else if(mode==4){cm.set(new float[]{1.02f,0,0,0,12,0,0.9f,0,0,0,0,0,1.15f,0,0,0,0,0,1,0});}
+        paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));canvas.drawBitmap(source,0,0,paint);return out;
+    }
+    void openWallpaperStudio(Wall w,Bitmap original,ImageView previewImage,Bitmap[] chosen){
+        String[] moods={"Original","Warm glow","Cool night","Black & white","Violet dream"};
+        new AlertDialog.Builder(this).setTitle("Wallpaper Studio")
+            .setMessage("Choose a colour mood. Your original artwork stays unchanged.")
+            .setItems(moods,(dialog,which)->{
+                Bitmap edited=which==0?original:tinted(original,which);
+                chosen[0]=edited;previewImage.setImageBitmap(edited);
+                Toast.makeText(this,moods[which]+" applied",Toast.LENGTH_SHORT).show();
+            }).show();
+    }
     void showSettings(){
         String[] items={"Privacy Policy","Privacy Settings","App Features","About App"};
         new AlertDialog.Builder(this).setTitle("Settings")
@@ -204,11 +282,13 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Browse wallpapers by category\\n"+
-                        "• Search and preview wallpapers\\n"+
+                        "• Explore 20 original illustrated wallpapers\\n"+
+                        "• Browse Nature, Cars, Animals, Space, Abstract and Scenic collections\\n"+
+                        "• Search, preview and customize colour moods\\n"+
                         "• Save favourite wallpapers on this device\\n"+
                         "• Download wallpapers to Gallery\\n"+
                         "• Set Home screen, Lock screen or Both\\n"+
+                        "• Original artwork is generated inside the app and works offline\\n"+
                         "• Animated muted background video\\n"+
                         "• App remains usable if an ad is unavailable.")
                         .setPositiveButton("OK",null).show();
@@ -317,9 +397,10 @@ public class MainActivity extends Activity {
             });
     }
     void maybeShowInterstitial(){
-        // Cooldown disabled: show a loaded interstitial at supported
-        // natural transitions. Ads are still skipped when none is loaded.
-        if(interstitialAd==null)return;
+        // Limit full-screen interruptions to one per three minutes.
+        long now=SystemClock.elapsedRealtime();
+        if(interstitialAd==null|| (lastInterstitialAt>0L&&now-lastInterstitialAt<180000L))return;
+        lastInterstitialAt=now;
         InterstitialAd ad=interstitialAd;interstitialAd=null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback(){
             @Override public void onAdDismissedFullScreenContent(){loadInterstitialAd();}
@@ -365,8 +446,11 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
     Bitmap load(Wall w){
-        if(w.url!=null)return imageCache.get(w.name);
-        try(InputStream in=getAssets().open("wallpapers/"+w.name+".jpg")){return BitmapFactory.decodeStream(in);}catch(Exception e){return null;}
+        Bitmap cached=imageCache.get(w.name);
+        if(cached!=null)return cached;
+        Bitmap generated=createOriginalArtwork(w);
+        imageCache.put(w.name,generated);
+        return generated;
     }
     String categoryFor(String n){
         String x=n.toLowerCase(Locale.ROOT);
@@ -376,52 +460,6 @@ public class MainActivity extends Activity {
         if(x.contains("anime")||x.contains("sakura")||x.contains("samurai"))return "Anime";
         if(x.contains("space")||x.contains("galaxy")||x.contains("planet"))return "Space";
         return "Abstract";
-    }
-    void fetchOnlineWallpapers(){
-        new Thread(()->{
-            HttpURLConnection conn=null;
-            try{
-                URL api=new URL("https://api.github.com/repos/prajapatidenish31-bit/HD-Wallpapers/contents");
-                conn=(HttpURLConnection)api.openConnection();conn.setConnectTimeout(15000);conn.setReadTimeout(20000);
-                conn.setRequestProperty("Accept","application/vnd.github+json");
-                StringBuilder body=new StringBuilder();
-                try(BufferedReader br=new BufferedReader(new InputStreamReader(conn.getInputStream()))){String line;while((line=br.readLine())!=null)body.append(line);}
-                JSONArray files=new JSONArray(body.toString());
-                ArrayList<Wall> online=new ArrayList<>();
-                for(int i=0;i<files.length();i++){
-                    JSONObject file=files.getJSONObject(i);
-                    String name=file.optString("name","");
-                    if(!name.toLowerCase(Locale.ROOT).endsWith(".jpg"))continue;
-                    String url=file.optString("download_url","");
-                    if(url.isEmpty())continue;
-                    String title=name.substring(0,name.length()-4);
-                    online.add(new Wall(categoryFor(title),title,url));
-                }
-                mainHandler.post(()->{
-                    for(Wall w:online){
-                        boolean exists=false;for(Wall old:all)if(old.name.equals(w.name)){exists=true;break;}
-                        if(!exists)all.add(w);
-                    }
-                    render();
-                });
-            }catch(Exception e){mainHandler.post(()->Toast.makeText(this,"Online wallpapers could not load. Check internet.",Toast.LENGTH_LONG).show());}
-            finally{if(conn!=null)conn.disconnect();}
-        }).start();
-    }
-    void loadRemote(Wall w,ImageView target){
-        if(w.url==null||imageCache.containsKey(w.name))return;
-        target.setTag(w.name);
-        imagePool.execute(()->{
-            HttpURLConnection c=null;Bitmap bmp=null;
-            try{
-                c=(HttpURLConnection)new URL(w.url).openConnection();c.setConnectTimeout(15000);c.setReadTimeout(20000);
-                try(InputStream in=c.getInputStream()){bmp=BitmapFactory.decodeStream(in);}
-            }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
-            if(bmp!=null){
-                imageCache.put(w.name,bmp);Bitmap ready=bmp;
-                mainHandler.post(()->{if(w.name.equals(target.getTag()))target.setImageBitmap(ready);});
-            }
-        });
     }
     void render(){
         if(grid==null)return;grid.removeAllViews();
@@ -449,6 +487,12 @@ public class MainActivity extends Activity {
         actions.addView(fav,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(save,new LinearLayout.LayoutParams(0,dp(52),1));actions.addView(set,new LinearLayout.LayoutParams(0,dp(52),1));l.addView(actions);
         // Count meaningful feature opens and show an interstitial after
         // two opens, subject to the two-minute cooldown and ad availability.
+        Bitmap[] chosen={bmp};
+        Button studio=button("Studio");studio.setOnClickListener(v->openWallpaperStudio(w,bmp,image,chosen));
+        actions.addView(studio,new LinearLayout.LayoutParams(0,dp(52),1));
+        fav.setOnClickListener(v->{if(favourites.contains(w.name))favourites.remove(w.name);else favourites.add(w.name);getPreferences(0).edit().putStringSet("favs",new HashSet<>(favourites)).apply();fav.setText(favourites.contains(w.name)?"♥ Saved":"♡ Favourite");});
+        save.setOnClickListener(v->saveImage(w,chosen[0]));
+        set.setOnClickListener(v->setWallpaper(w,chosen[0],d));
         maybeShowInterstitial();
         d.setContentView(l);
         d.show();
