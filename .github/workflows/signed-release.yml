@@ -37,7 +37,7 @@ jobs:
           mkdir -p /tmp/wallpaper-source app/src/main/assets/wallpapers
           gdown "1_aH_mHsITAwTSNRLwzVSQZWsCn7Sp-Tk" -O /tmp/wallpaper-source/wallpapers.rar
           7z x /tmp/wallpaper-source/wallpapers.rar -o/tmp/wallpaper-source/extracted
-          find /tmp/wallpaper-source/extracted -type f -iname '*.jpg' -exec cp {} app/src/main/assets/wallpapers/ \\;
+          find /tmp/wallpaper-source/extracted -type f -iname '*.jpg' -exec cp {} app/src/main/assets/wallpapers/ \;
           count=$(find app/src/main/assets/wallpapers -maxdepth 1 -type f -iname '*.jpg' | wc -l)
           echo "Prepared $count wallpaper images"
           test "$count" -eq 33
