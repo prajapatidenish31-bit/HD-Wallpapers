@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("33 ORIGINAL WALLPAPERS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("33 ORIGINAL DESIGNS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
