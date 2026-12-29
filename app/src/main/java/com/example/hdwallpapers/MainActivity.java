@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
                         "• Explore 20 original illustrated wallpapers\\n"+
                         "• Browse Nature, Cars, Animals, Space, Abstract and Scenic collections\\n"+
-                        "• Search, preview and customize colour moods\\n"+
+                        "• Search, preview and customize colour moods or add your own text\\n"+
                         "• Save favourite wallpapers on this device\\n"+
                         "• Download wallpapers to Gallery\\n"+
                         "• Set Home screen, Lock screen or Both\\n"+
@@ -325,7 +325,7 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nBrowse, preview, save and set wallpapers with a motion background.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 20 original offline designs; customize colours and add your own text.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
