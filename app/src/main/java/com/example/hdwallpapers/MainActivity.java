@@ -269,17 +269,39 @@ public class MainActivity extends Activity {
         paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));canvas.drawBitmap(source,0,0,paint);return out;
     }
     void openWallpaperStudio(Wall w,Bitmap original,ImageView previewImage,Bitmap[] chosen){
-        String[] moods={"Original","Warm glow","Cool night","Black & white","Violet dream"};
+        String[] tools={"Colour mood","Add your own text"};
         new AlertDialog.Builder(this).setTitle("Wallpaper Studio")
-            .setMessage("Choose a colour mood. Your original artwork stays unchanged.")
-            .setItems(moods,(dialog,which)->{
-                Bitmap edited=which==0?original:tinted(original,which);
-                chosen[0]=edited;previewImage.setImageBitmap(edited);
-                Toast.makeText(this,moods[which]+" applied",Toast.LENGTH_SHORT).show();
+            .setMessage("Personalize this design before saving or setting it.")
+            .setItems(tools,(dialog,which)->{
+                if(which==0){
+                    String[] moods={"Original","Warm glow","Cool night","Black & white","Violet dream"};
+                    new AlertDialog.Builder(this).setTitle("Choose a colour mood").setItems(moods,(d,mode)->{
+                        Bitmap edited=mode==0?original:tinted(original,mode);
+                        chosen[0]=edited;previewImage.setImageBitmap(edited);
+                        Toast.makeText(this,moods[mode]+" applied",Toast.LENGTH_SHORT).show();
+                    }).show();
+                }else{
+                    EditText input=new EditText(this);input.setSingleLine(true);input.setHint("Type your text");
+                    new AlertDialog.Builder(this).setTitle("Add your own text").setView(input)
+                        .setNegativeButton("Cancel",null)
+                        .setPositiveButton("Apply",(d,whichButton)->{
+                            String words=input.getText().toString().trim();
+                            if(words.isEmpty())return;
+                            Bitmap edited=chosen[0].copy(Bitmap.Config.ARGB_8888,true);
+                            Canvas canvas=new Canvas(edited);Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+                            paint.setColor(Color.WHITE);paint.setTextAlign(Paint.Align.CENTER);
+                            paint.setTypeface(android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.BOLD));
+                            float size=edited.getWidth()/15f;paint.setTextSize(size);
+                            while(paint.measureText(words)>edited.getWidth()-48&&size>18){size-=2;paint.setTextSize(size);}
+                            paint.setShadowLayer(7,2,3,Color.BLACK);
+                            canvas.drawText(words,edited.getWidth()/2f,edited.getHeight()-64,paint);
+                            chosen[0]=edited;previewImage.setImageBitmap(edited);
+                        }).show();
+                }
             }).show();
     }
     void showSettings(){
-        String[] items={"Privacy Policy","Privacy Settings","App Features","About App"};
+        String[] items={"Privacy Policy","Privacy Settings","App Features","About App","Wallpaper Credits"};
         new AlertDialog.Builder(this).setTitle("Settings")
             .setItems(items,(dialog,which)->{
                 maybeShowInterstitial();
@@ -299,11 +321,15 @@ public class MainActivity extends Activity {
                         "• Animated muted background video\\n"+
                         "• App remains usable if an ad is unavailable.")
                         .setPositiveButton("OK",null).show();
-                }else{
+                }else if(which==3){
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
                         .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nBrowse, preview, save and set wallpapers with a motion background.")
+                        .setPositiveButton("OK",null).show();
+                }else{
+                    new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
+                        .setMessage("This version includes 20 original illustrated wallpaper designs. They are drawn by Wallpaper Studio's own Java artwork renderer on your device. No third-party stock-photo wallpapers are bundled or downloaded. The motion-background video is a separate asset.")
                         .setPositiveButton("OK",null).show();
                 }
             }).show();
