@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     static final String REAL_BANNER_ID="ca-app-pub-8257091892649516/5945651039";
     HashSet<String> favourites=new HashSet<>();
     ArrayList<String> recent=new ArrayList<>();
-    int purple=Color.rgb(182,108,255);
+    int purple=Color.rgb(224,166,76);
     class Wall { String cat,name,title,url; Wall(String c,String n,String t){cat=c;name=n;title=t;url=null;} Wall(String c,String n,String t,String u){cat=c;name=n;title=t;url=u;} }
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
@@ -156,48 +156,48 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         LinearLayout brand=new LinearLayout(this);brand.setGravity(Gravity.CENTER_VERTICAL);brand.setOrientation(0);
-        TextView mark=text("✦",28,Color.WHITE);mark.setTypeface(null,1);mark.setBackground(bg(0xff8b5cf6,16));
+        TextView mark=text("✦",28,0xff17100a);mark.setTypeface(null,1);mark.setBackground(bg(0xffd99a3e,16));
         brand.addView(mark,new LinearLayout.LayoutParams(dp(52),dp(52)));
         LinearLayout brandWords=new LinearLayout(this);brandWords.setOrientation(1);brandWords.setPadding(dp(12),0,0,0);
         TextView title=text("WALLPAPER",19,Color.WHITE);title.setTypeface(null,1);title.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
-        TextView brandSub=text("ORIGINAL ART  •  WALLPAPER LAB",9,0xffa99acb);brandSub.setGravity(Gravity.LEFT);
+        TextView brandSub=text("ORIGINAL ART  •  WALLPAPER LAB",9,0xffc9a66b);brandSub.setGravity(Gravity.LEFT);
         brandWords.addView(title);brandWords.addView(brandSub);brand.addView(brandWords,new LinearLayout.LayoutParams(0,-2,1));
-        TextView settings=text("⚙",24,Color.WHITE);settings.setBackground(bg(0xff211b32,16));
+        TextView settings=text("⚙",24,Color.WHITE);settings.setBackground(bg(0xff24180d,16));
         LinearLayout.LayoutParams setIconParams=new LinearLayout.LayoutParams(dp(46),dp(46));
         setIconParams.setMargins(0,0,dp(8),0);
         brand.addView(settings,setIconParams);
         settings.setContentDescription("Settings");
         settings.setOnClickListener(v->showSettings());
-        TextView heart=text("♡",27,0xffd8b4fe);heart.setBackground(bg(0xff211b32,16));
+        TextView heart=text("♡",27,0xffffd28a);heart.setBackground(bg(0xff24180d,16));
         brand.addView(heart,new LinearLayout.LayoutParams(dp(46),dp(46)));
         heart.setContentDescription("Favourites");
         heart.setOnClickListener(v->{category="Favourites";favouritesOnly=true;render();});
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
-        TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        TextView welcome=text("Make your screen feel like yours.",13,0xffead9bd);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("33 WALLPAPERS • WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
-        TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
+        TextView sub=text("33 WALLPAPERS • WORKS OFFLINE",9,0xffc9a66b);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffffd28a);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         LinearLayout discovery=new LinearLayout(this);discovery.setOrientation(0);discovery.setGravity(Gravity.CENTER_VERTICAL);
-        TextView surprise=text("✦ Surprise me",12,Color.WHITE);surprise.setGravity(Gravity.CENTER);surprise.setBackground(bg(0xff302344,18));
-        TextView daily=text("☀ Wallpaper of the Day",12,Color.WHITE);daily.setGravity(Gravity.CENTER);daily.setBackground(bg(0xff302344,18));
+        TextView surprise=text("✦ Surprise me",12,Color.WHITE);surprise.setGravity(Gravity.CENTER);surprise.setBackground(bg(0xff3a2815,18));
+        TextView daily=text("☀ Wallpaper of the Day",12,Color.WHITE);daily.setGravity(Gravity.CENTER);daily.setBackground(bg(0xff3a2815,18));
         LinearLayout.LayoutParams discoveryItem=new LinearLayout.LayoutParams(0,dp(38),1);discoveryItem.setMargins(0,0,dp(8),0);
         discovery.addView(surprise,discoveryItem);LinearLayout.LayoutParams dailyItem=new LinearLayout.LayoutParams(0,dp(38),1);discovery.addView(daily,dailyItem);
         base.addView(discovery,new LinearLayout.LayoutParams(-1,dp(42)));
         surprise.setOnClickListener(v->openRandomWallpaper());
         daily.setOnClickListener(v->openWallpaperOfTheDay());
-        search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
+        search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xffa99578);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff17120d,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
         String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Recently Viewed","Favourites"};
-        for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();});}
+        for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff2a2015,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();});}
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
         grid=new LinearLayout(this);grid.setOrientation(1);sv.addView(grid);
         adContainer=new LinearLayout(this);adContainer.setOrientation(1);adContainer.setGravity(Gravity.CENTER);
-        adContainer.setPadding(0,dp(6),0,dp(6));adContainer.setBackgroundColor(0xff10101c);
+        adContainer.setPadding(0,dp(6),0,dp(6));adContainer.setBackgroundColor(0xff120d08);
         adLoading=new ProgressBar(this);adLoading.setIndeterminate(true);
-        TextView adLabel=text("Ad loading…",10,0xffaaa0bd);
+        TextView adLabel=text("Ad loading…",10,0xffc3a778);
         adContainer.addView(adLoading,new LinearLayout.LayoutParams(dp(24),dp(24)));
         adContainer.addView(adLabel,new LinearLayout.LayoutParams(-1,dp(22)));
         base.addView(adContainer,new LinearLayout.LayoutParams(-1,dp(76)));
@@ -384,7 +384,7 @@ public class MainActivity extends Activity {
         policy.setGravity(Gravity.LEFT);
         policy.setPadding(dp(20),dp(12),dp(20),dp(12));
         policy.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
-        policy.setLinkTextColor(0xffc4a7ff);
+        policy.setLinkTextColor(0xffffd28a);
         policy.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         new AlertDialog.Builder(this).setTitle("Privacy Policy").setView(policy)
             .setPositiveButton("OK",null).show();
@@ -552,13 +552,13 @@ public class MainActivity extends Activity {
         }
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row,new LinearLayout.LayoutParams(-1,-2));
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
-                FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
+                FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff332619,16));tile.setClipToOutline(true);
                 ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-                TextView name=text(w.title,10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
+                TextView name=text(w.title,10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xcc090604,10));
                 FrameLayout.LayoutParams label=new FrameLayout.LayoutParams(-1,dp(34),Gravity.BOTTOM);label.setMargins(dp(7),0,dp(7),dp(7));tile.addView(name,label);
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
         }
-        if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffaaaaaa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
+        if(shown.isEmpty()){TextView empty=text("No wallpapers found",15,0xffd7c6aa);grid.addView(empty,new LinearLayout.LayoutParams(-1,dp(100)));}
     }
     void openRandomWallpaper(){
         if(all.isEmpty())return;
@@ -579,8 +579,8 @@ public class MainActivity extends Activity {
         recent.remove(w.name);recent.add(0,w.name);while(recent.size()>10)recent.remove(recent.size()-1);
         getPreferences(0).edit().putString("recent",android.text.TextUtils.join(",",recent)).apply();
         Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-        LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(24),dp(16),dp(18));l.setBackgroundColor(0xff080812);
-        TextView imageDetails=text(w.title+"  •  "+w.cat+"  •  "+bmp.getWidth()+" × "+bmp.getHeight()+" px",11,0xffc4bdd4);
+        LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(24),dp(16),dp(18));l.setBackgroundColor(0xff080604);
+        TextView imageDetails=text(w.title+"  •  "+w.cat+"  •  "+bmp.getWidth()+" × "+bmp.getHeight()+" px",11,0xffead9bd);
         imageDetails.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         l.addView(imageDetails,new LinearLayout.LayoutParams(-1,dp(34)));
         ImageView image=new ImageView(this);image.setImageBitmap(bmp);image.setScaleType(ImageView.ScaleType.CENTER_CROP);l.addView(image,new LinearLayout.LayoutParams(-1,0,1));
@@ -604,7 +604,7 @@ public class MainActivity extends Activity {
         });
         d.show();
     }
-    Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setTextSize(11);b.setBackground(bg(0xff29213e,14));return b;}
+    Button button(String s){Button b=new Button(this);b.setText(s);b.setTextColor(-1);b.setTextSize(11);b.setBackground(bg(0xff4a3218,14));return b;}
     void setWallpaper(Wall w,Bitmap bmp,Dialog d){
         String[] opts={"Home screen","Lock screen","Both"};
         new AlertDialog.Builder(this).setTitle("Set wallpaper").setItems(opts,(di,which)->{
