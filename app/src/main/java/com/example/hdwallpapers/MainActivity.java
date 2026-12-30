@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("75 WALLPAPERS • WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("33 WALLPAPERS • WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         LinearLayout discovery=new LinearLayout(this);discovery.setOrientation(0);discovery.setGravity(Gravity.CENTER_VERTICAL);
@@ -205,48 +205,6 @@ public class MainActivity extends Activity {
         render();
     }
     void addOriginalCollection(){
-        all.add(new Wall("Abstract","abstract_blue_pink_smoke"));
-        all.add(new Wall("Abstract","abstract_golden_curves"));
-        all.add(new Wall("Abstract","abstract_neon_controller"));
-        all.add(new Wall("Abstract","abstract_neon_waves"));
-        all.add(new Wall("Abstract","abstract_red_black_flow"));
-        all.add(new Wall("Animals","animals_blue_butterfly"));
-        all.add(new Wall("Animals","animals_kitten"));
-        all.add(new Wall("Animals","animals_lion"));
-        all.add(new Wall("Animals","animals_neon_butterfly"));
-        all.add(new Wall("Anime","anime_original_city_silhouette"));
-        all.add(new Wall("Space","astronaut"));
-        all.add(new Wall("Nature","beach"));
-        all.add(new Wall("Cars","bike"));
-        all.add(new Wall("Animals","butterfly"));
-        all.add(new Wall("Nature","cabin"));
-        all.add(new Wall("Cars","car"));
-        all.add(new Wall("Cars","cars_blue_sports_car"));
-        all.add(new Wall("Cars","cars_red_black_supercar"));
-        all.add(new Wall("Animals","cat"));
-        all.add(new Wall("Scenic","city_dubai_night"));
-        all.add(new Wall("Animals","eagle"));
-        all.add(new Wall("Abstract","gaming_neon_controller"));
-        all.add(new Wall("Anime","mask"));
-        all.add(new Wall("Nature","nature_alpine_lake"));
-        all.add(new Wall("Nature","nature_aurora"));
-        all.add(new Wall("Nature","nature_dewy_green_leaves"));
-        all.add(new Wall("Nature","nature_forest_waterfall"));
-        all.add(new Wall("Nature","nature_golden_pier"));
-        all.add(new Wall("Nature","nature_green_leaves"));
-        all.add(new Wall("Nature","nature_lotus"));
-        all.add(new Wall("Nature","nature_mountain_sunrise"));
-        all.add(new Wall("Nature","nature_orange_moon_birds"));
-        all.add(new Wall("Nature","nature_orange_moon_tree"));
-        all.add(new Wall("Nature","nature_palm_sunset"));
-        all.add(new Wall("Nature","nature_pink_lotus"));
-        all.add(new Wall("Nature","nature_red_rose"));
-        all.add(new Wall("Nature","nature_snow_mountain_cabin"));
-        all.add(new Wall("Nature","nature_sunset_pier"));
-        all.add(new Wall("Nature","nature_tropical_beach"));
-        all.add(new Wall("Space","space_moon_ocean"));
-        all.add(new Wall("Space","space_ringed_planet"));
-        all.add(new Wall("Space","space_spiral_galaxy"));
         all.add(new Wall("Abstract","wallpaper_01"));
         all.add(new Wall("Abstract","wallpaper_02"));
         all.add(new Wall("Abstract","wallpaper_03"));
@@ -391,7 +349,7 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Explore 75 bundled wallpaper designs\\n"+
+                        "• Explore 33 new wallpaper designs\\n"+
                         "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\\n"+
                         "• Search, preview and customize colour moods or add your own text\\n"+
                         "• Save favourite wallpapers and revisit recently viewed designs\\n"+
@@ -409,7 +367,7 @@ public class MainActivity extends Activity {
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
-                        .setMessage("This release bundles 75 wallpaper image files. The motion-background video is a separate app asset. The publisher is responsible for confirming the usage and distribution rights for every bundled image.")
+                        .setMessage("This release bundles 33 wallpaper image files. The motion-background video is a separate app asset. The publisher is responsible for confirming the usage and distribution rights for every bundled image.")
                         .setPositiveButton("OK",null).show();
                 }
             }).show();
