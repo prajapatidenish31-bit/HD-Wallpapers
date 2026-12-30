@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
         base.addView(brand,new LinearLayout.LayoutParams(-1,dp(58)));
         TextView welcome=text("Make your screen feel like yours.",13,0xffc4bdd4);welcome.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,dp(34));wl.topMargin=dp(8);base.addView(welcome,wl);
-        TextView sub=text("40 WALLPAPERS  •  WORKS OFFLINE",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
+        TextView sub=text("NEW COLLECTION COMING SOON",9,0xffa99acb);sub.setGravity(Gravity.LEFT);base.addView(sub);
         TextView info=text("APP FEATURES  •  PRIVACY POLICY",10,0xffd8b4fe);info.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);info.setPadding(0,dp(8),0,dp(4));base.addView(info);
         info.setOnClickListener(v->showSettings());
         LinearLayout discovery=new LinearLayout(this);discovery.setOrientation(0);discovery.setGravity(Gravity.CENTER_VERTICAL);
@@ -205,17 +205,9 @@ public class MainActivity extends Activity {
         render();
     }
     void addOriginalCollection(){
-        String[][] items={
-            {"Abstract","01_02_golden_curve","01_05_purple_smoke","05_04_blue_cosmic_smoke","05_05_neon_triangle","05_06_zen_stones"},
-            {"Animals","01_01_butterfly_neon","01_06_crowned_lion","01_07_blue_panther","02_01_white_tiger","02_02_moon_wolf","02_03_black_cat"},
-            {"Anime","02_04_anime_silver_hair","02_05_anime_red_moon","02_06_anime_headband","02_07_anime_dark_hair","03_01_anime_purple_girl","04_05_pink_torii"},
-            {"Cars","03_02_night_city_car","03_03_blue_sports_car","03_04_red_sports_car"},
-            {"Scenic","01_04_moonlit_lake","03_05_city_skyline","03_06_mountain_road","03_07_sunset_mountain_lake","04_01_seaside_cabin","04_02_moonlit_palm_beach","04_03_snowy_mountain","04_04_forest_waterfall"},
-            {"Nature","01_03_red_rose","04_06_dark_green_leaves","04_07_moonlit_lotus","05_07_red_flower","06_01_purple_flower","06_02_pink_tulips","06_03_blue_rose","06_04_moonlit_daisies","06_05_red_spider_lily"},
-            {"Space","05_01_spiral_galaxy","05_02_astronaut_earth","05_03_ringed_planet"}
-        };
-        for(String[] group:items)for(int i=1;i<group.length;i++)all.add(new Wall(group[0],group[i]));
+        // Old wallpaper collection cleared; add the new collection here.
     }
+
     Bitmap createOriginalArtwork(Wall w){return createOriginalArtwork(w,480,854);}
     Bitmap createOriginalArtwork(Wall w,int outputWidth,int outputHeight){
         final int width=480,height=854;
@@ -339,7 +331,7 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 40 bundled offline wallpapers; customize colours, add your own text and revisit recent wallpapers.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nThe wallpaper collection is being refreshed. Customize wallpapers, add your own text and revisit recent wallpapers.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
@@ -351,7 +343,7 @@ public class MainActivity extends Activity {
     void showPrivacyPolicy(){
         TextView policy=text(
             "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app bundles 40 wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\\n\\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app may bundle wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
             "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
