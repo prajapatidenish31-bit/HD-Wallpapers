@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nThe wallpaper collection is being refreshed. Customize wallpapers, add your own text and revisit recent wallpapers.")
+                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nExplore 33 named wallpapers across six collections. Customize wallpapers, add your own text and revisit recent wallpapers.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
