@@ -209,35 +209,35 @@ public class MainActivity extends Activity {
         all.add(new Wall("Abstract","wallpaper_02"));
         all.add(new Wall("Abstract","wallpaper_03"));
         all.add(new Wall("Abstract","wallpaper_04"));
-        all.add(new Wall("Abstract","wallpaper_05"));
-        all.add(new Wall("Abstract","wallpaper_06"));
-        all.add(new Wall("Abstract","wallpaper_07"));
-        all.add(new Wall("Abstract","wallpaper_08"));
-        all.add(new Wall("Abstract","wallpaper_09"));
-        all.add(new Wall("Abstract","wallpaper_10"));
-        all.add(new Wall("Abstract","wallpaper_11"));
-        all.add(new Wall("Abstract","wallpaper_12"));
-        all.add(new Wall("Abstract","wallpaper_13"));
-        all.add(new Wall("Abstract","wallpaper_14"));
-        all.add(new Wall("Abstract","wallpaper_15"));
-        all.add(new Wall("Abstract","wallpaper_16"));
-        all.add(new Wall("Abstract","wallpaper_17"));
-        all.add(new Wall("Abstract","wallpaper_18"));
-        all.add(new Wall("Abstract","wallpaper_19"));
-        all.add(new Wall("Abstract","wallpaper_20"));
-        all.add(new Wall("Abstract","wallpaper_21"));
-        all.add(new Wall("Abstract","wallpaper_22"));
-        all.add(new Wall("Abstract","wallpaper_23"));
-        all.add(new Wall("Abstract","wallpaper_24"));
-        all.add(new Wall("Abstract","wallpaper_25"));
-        all.add(new Wall("Abstract","wallpaper_26"));
-        all.add(new Wall("Abstract","wallpaper_27"));
-        all.add(new Wall("Abstract","wallpaper_28"));
-        all.add(new Wall("Abstract","wallpaper_29"));
-        all.add(new Wall("Abstract","wallpaper_30"));
-        all.add(new Wall("Abstract","wallpaper_31"));
-        all.add(new Wall("Abstract","wallpaper_32"));
-        all.add(new Wall("Abstract","wallpaper_33"));
+        all.add(new Wall("Animals","wallpaper_05"));
+        all.add(new Wall("Animals","wallpaper_06"));
+        all.add(new Wall("Animals","wallpaper_07"));
+        all.add(new Wall("Animals","wallpaper_08"));
+        all.add(new Wall("Cars","wallpaper_09"));
+        all.add(new Wall("Cars","wallpaper_10"));
+        all.add(new Wall("Cars","wallpaper_11"));
+        all.add(new Wall("Cars","wallpaper_12"));
+        all.add(new Wall("Cars","wallpaper_13"));
+        all.add(new Wall("Scenic","wallpaper_14"));
+        all.add(new Wall("Scenic","wallpaper_15"));
+        all.add(new Wall("Scenic","wallpaper_16"));
+        all.add(new Wall("Scenic","wallpaper_17"));
+        all.add(new Wall("Scenic","wallpaper_18"));
+        all.add(new Wall("Nature","wallpaper_19"));
+        all.add(new Wall("Nature","wallpaper_20"));
+        all.add(new Wall("Nature","wallpaper_21"));
+        all.add(new Wall("Nature","wallpaper_22"));
+        all.add(new Wall("Anime","wallpaper_23"));
+        all.add(new Wall("Space","wallpaper_24"));
+        all.add(new Wall("Space","wallpaper_25"));
+        all.add(new Wall("Space","wallpaper_26"));
+        all.add(new Wall("Space","wallpaper_27"));
+        all.add(new Wall("Space","wallpaper_28"));
+        all.add(new Wall("Space","wallpaper_29"));
+        all.add(new Wall("Nature","wallpaper_30"));
+        all.add(new Wall("Nature","wallpaper_31"));
+        all.add(new Wall("Nature","wallpaper_32"));
+        all.add(new Wall("Nature","wallpaper_33"));
     }
 
     Bitmap createOriginalArtwork(Wall w){return createOriginalArtwork(w,480,854);}
@@ -349,21 +349,21 @@ public class MainActivity extends Activity {
                     showAdPrivacyOptions();
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
-                        "• Explore 33 new wallpaper designs\\n"+
-                        "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\\n"+
-                        "• Search, preview and customize colour moods or add your own text\\n"+
-                        "• Save favourite wallpapers and revisit recently viewed designs\\n"+
-                        "• View image dimensions and download wallpapers to Gallery\\n"+
-                        "• Set Home screen, Lock screen or Both\\n"+
-                        "• Wallpaper collection is bundled inside the app and works offline\\n"+
-                        "• Animated muted background video\\n"+
+                        "• Explore 33 new wallpaper designs\n"+
+                        "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\n"+
+                        "• Search, preview and customize colour moods or add your own text\n"+
+                        "• Save favourite wallpapers and revisit recently viewed designs\n"+
+                        "• View image dimensions and download wallpapers to Gallery\n"+
+                        "• Set Home screen, Lock screen or Both\n"+
+                        "• Wallpaper collection is bundled inside the app and works offline\n"+
+                        "• Animated muted background video\n"+
                         "• App remains usable if an ad is unavailable.")
                         .setPositiveButton("OK",null).show();
                 }else if(which==3){
                     String version="Unknown";
                     try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}
                     new AlertDialog.Builder(this).setTitle("About Wallpaper Studio")
-                        .setMessage("Wallpaper Studio\\nVersion: "+version+"\\n\\nThe wallpaper collection is being refreshed. Customize wallpapers, add your own text and revisit recent wallpapers.")
+                        .setMessage("Wallpaper Studio\nVersion: "+version+"\n\nThe wallpaper collection is being refreshed. Customize wallpapers, add your own text and revisit recent wallpapers.")
                         .setPositiveButton("OK",null).show();
                 }else{
                     new AlertDialog.Builder(this).setTitle("Wallpaper Credits")
@@ -374,12 +374,12 @@ public class MainActivity extends Activity {
     }
     void showPrivacyPolicy(){
         TextView policy=text(
-            "Last updated: 28 December 2026\\n\\n"+
-            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app may bundle wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\\n\\n"+
-            "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
-            "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
-            "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
-            "Google privacy policy: https://policies.google.com/privacy\\n"+
+            "Last updated: 28 December 2026\n\n"+
+            "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app may bundle wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\n\n"+
+            "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\n\n"+
+            "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\n\n"+
+            "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\n"+
+            "Google privacy policy: https://policies.google.com/privacy\n"+
             "Support: https://github.com/prajapatidenish31-bit/HD-Wallpapers/issues",13,Color.WHITE);
         policy.setGravity(Gravity.LEFT);
         policy.setPadding(dp(20),dp(12),dp(20),dp(12));
