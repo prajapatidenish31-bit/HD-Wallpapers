@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
         search=new EditText(this);search.setSingleLine(true);search.setTextColor(-1);search.setHintTextColor(0xff888899);search.setHint("Search wallpapers...");search.setPadding(dp(14),0,dp(14),0);search.setBackground(bg(0xff191927,18));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48));sp.setMargins(0,dp(14),0,dp(12));base.addView(search,sp);
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.setHorizontalScrollBarEnabled(false);LinearLayout cats=new LinearLayout(this);
-        String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Anime","Recently Viewed","Favourites"};
+        String[] names={"All","Nature","Cars","Animals","Space","Abstract","Scenic","Recently Viewed","Favourites"};
         for(String s:names){TextView chip=text(s,13,Color.WHITE);chip.setPadding(dp(15),dp(10),dp(15),dp(10));chip.setBackground(bg(0xff202033,22));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,dp(40));cp.setMargins(0,0,dp(8),0);cats.addView(chip,cp);chip.setOnClickListener(v->{category=s;favouritesOnly=s.equals("Favourites");render();});}
         hsv.addView(cats);base.addView(hsv);
         ScrollView sv=new ScrollView(this);LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(-1,0,1);vp.topMargin=dp(14);base.addView(sv,vp);
@@ -209,35 +209,35 @@ public class MainActivity extends Activity {
         all.add(new Wall("Abstract","wallpaper_02"));
         all.add(new Wall("Abstract","wallpaper_03"));
         all.add(new Wall("Abstract","wallpaper_04"));
-        all.add(new Wall("Abstract","wallpaper_05"));
-        all.add(new Wall("Abstract","wallpaper_06"));
-        all.add(new Wall("Abstract","wallpaper_07"));
-        all.add(new Wall("Abstract","wallpaper_08"));
-        all.add(new Wall("Abstract","wallpaper_09"));
-        all.add(new Wall("Abstract","wallpaper_10"));
-        all.add(new Wall("Abstract","wallpaper_11"));
-        all.add(new Wall("Abstract","wallpaper_12"));
-        all.add(new Wall("Abstract","wallpaper_13"));
-        all.add(new Wall("Abstract","wallpaper_14"));
-        all.add(new Wall("Abstract","wallpaper_15"));
-        all.add(new Wall("Abstract","wallpaper_16"));
-        all.add(new Wall("Abstract","wallpaper_17"));
-        all.add(new Wall("Abstract","wallpaper_18"));
-        all.add(new Wall("Abstract","wallpaper_19"));
-        all.add(new Wall("Abstract","wallpaper_20"));
-        all.add(new Wall("Abstract","wallpaper_21"));
-        all.add(new Wall("Abstract","wallpaper_22"));
-        all.add(new Wall("Abstract","wallpaper_23"));
-        all.add(new Wall("Abstract","wallpaper_24"));
-        all.add(new Wall("Abstract","wallpaper_25"));
-        all.add(new Wall("Abstract","wallpaper_26"));
-        all.add(new Wall("Abstract","wallpaper_27"));
-        all.add(new Wall("Abstract","wallpaper_28"));
-        all.add(new Wall("Abstract","wallpaper_29"));
-        all.add(new Wall("Abstract","wallpaper_30"));
-        all.add(new Wall("Abstract","wallpaper_31"));
-        all.add(new Wall("Abstract","wallpaper_32"));
-        all.add(new Wall("Abstract","wallpaper_33"));
+        all.add(new Wall("Animals","wallpaper_05"));
+        all.add(new Wall("Animals","wallpaper_06"));
+        all.add(new Wall("Animals","wallpaper_07"));
+        all.add(new Wall("Animals","wallpaper_08"));
+        all.add(new Wall("Cars","wallpaper_09"));
+        all.add(new Wall("Cars","wallpaper_10"));
+        all.add(new Wall("Cars","wallpaper_11"));
+        all.add(new Wall("Cars","wallpaper_12"));
+        all.add(new Wall("Cars","wallpaper_13"));
+        all.add(new Wall("Scenic","wallpaper_14"));
+        all.add(new Wall("Scenic","wallpaper_15"));
+        all.add(new Wall("Scenic","wallpaper_16"));
+        all.add(new Wall("Scenic","wallpaper_17"));
+        all.add(new Wall("Scenic","wallpaper_18"));
+        all.add(new Wall("Scenic","wallpaper_19"));
+        all.add(new Wall("Scenic","wallpaper_20"));
+        all.add(new Wall("Nature","wallpaper_21"));
+        all.add(new Wall("Nature","wallpaper_22"));
+        all.add(new Wall("Nature","wallpaper_23"));
+        all.add(new Wall("Space","wallpaper_24"));
+        all.add(new Wall("Space","wallpaper_25"));
+        all.add(new Wall("Space","wallpaper_26"));
+        all.add(new Wall("Space","wallpaper_27"));
+        all.add(new Wall("Space","wallpaper_28"));
+        all.add(new Wall("Nature","wallpaper_29"));
+        all.add(new Wall("Nature","wallpaper_30"));
+        all.add(new Wall("Nature","wallpaper_31"));
+        all.add(new Wall("Nature","wallpaper_32"));
+        all.add(new Wall("Nature","wallpaper_33"));
     }
 
     Bitmap createOriginalArtwork(Wall w){return createOriginalArtwork(w,480,854);}
@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
                 }else if(which==2){
                     new AlertDialog.Builder(this).setTitle("App Features").setMessage(
                         "• Explore 33 new wallpaper designs\\n"+
-                        "• Browse Nature, Cars, Animals, Space, Abstract, Scenic and Anime collections\\n"+
+                        "• Browse Nature, Cars, Animals, Space, Abstract and Scenic collections\\n"+
                         "• Search, preview and customize colour moods or add your own text\\n"+
                         "• Save favourite wallpapers and revisit recently viewed designs\\n"+
                         "• View image dimensions and download wallpapers to Gallery\\n"+
