@@ -75,7 +75,7 @@ public class MainActivity extends Activity {
     HashSet<String> favourites=new HashSet<>();
     ArrayList<String> recent=new ArrayList<>();
     int purple=Color.rgb(182,108,255);
-    class Wall { String cat,name,url; Wall(String c,String n){cat=c;name=n;url=null;} Wall(String c,String n,String u){cat=c;name=n;url=u;} }
+    class Wall { String cat,name,title,url; Wall(String c,String n,String t){cat=c;name=n;title=t;url=null;} Wall(String c,String n,String t,String u){cat=c;name=n;title=t;url=u;} }
     @Override public void onCreate(Bundle b){super.onCreate(b);
         getWindow().setStatusBarColor(Color.rgb(8,8,18)); getWindow().setNavigationBarColor(Color.rgb(8,8,18));
         favourites=new HashSet<>(getPreferences(0).getStringSet("favs",new HashSet<String>()));
@@ -205,39 +205,39 @@ public class MainActivity extends Activity {
         render();
     }
     void addOriginalCollection(){
-        all.add(new Wall("Abstract","wallpaper_01"));
-        all.add(new Wall("Abstract","wallpaper_02"));
-        all.add(new Wall("Abstract","wallpaper_03"));
-        all.add(new Wall("Abstract","wallpaper_04"));
-        all.add(new Wall("Animals","wallpaper_05"));
-        all.add(new Wall("Animals","wallpaper_06"));
-        all.add(new Wall("Animals","wallpaper_07"));
-        all.add(new Wall("Animals","wallpaper_08"));
-        all.add(new Wall("Cars","wallpaper_09"));
-        all.add(new Wall("Cars","wallpaper_10"));
-        all.add(new Wall("Cars","wallpaper_11"));
-        all.add(new Wall("Cars","wallpaper_12"));
-        all.add(new Wall("Cars","wallpaper_13"));
-        all.add(new Wall("Scenic","wallpaper_14"));
-        all.add(new Wall("Scenic","wallpaper_15"));
-        all.add(new Wall("Scenic","wallpaper_16"));
-        all.add(new Wall("Scenic","wallpaper_17"));
-        all.add(new Wall("Scenic","wallpaper_18"));
-        all.add(new Wall("Scenic","wallpaper_19"));
-        all.add(new Wall("Scenic","wallpaper_20"));
-        all.add(new Wall("Nature","wallpaper_21"));
-        all.add(new Wall("Nature","wallpaper_22"));
-        all.add(new Wall("Nature","wallpaper_23"));
-        all.add(new Wall("Space","wallpaper_24"));
-        all.add(new Wall("Space","wallpaper_25"));
-        all.add(new Wall("Space","wallpaper_26"));
-        all.add(new Wall("Space","wallpaper_27"));
-        all.add(new Wall("Space","wallpaper_28"));
-        all.add(new Wall("Nature","wallpaper_29"));
-        all.add(new Wall("Nature","wallpaper_30"));
-        all.add(new Wall("Nature","wallpaper_31"));
-        all.add(new Wall("Nature","wallpaper_32"));
-        all.add(new Wall("Nature","wallpaper_33"));
+        all.add(new Wall("Abstract","wallpaper_01","Golden Flow"));
+        all.add(new Wall("Abstract","wallpaper_02","Neon Blue Ribbon"));
+        all.add(new Wall("Abstract","wallpaper_03","Golden Geometry"));
+        all.add(new Wall("Abstract","wallpaper_04","Orbital Glow"));
+        all.add(new Wall("Animals","wallpaper_05","Golden Lion"));
+        all.add(new Wall("Animals","wallpaper_06","Midnight Panther"));
+        all.add(new Wall("Animals","wallpaper_07","Moonlit Wolf"));
+        all.add(new Wall("Animals","wallpaper_08","Bamboo Panda"));
+        all.add(new Wall("Cars","wallpaper_09","Midnight BMW"));
+        all.add(new Wall("Cars","wallpaper_10","Red Sports Car"));
+        all.add(new Wall("Cars","wallpaper_11","Blue Street Racer"));
+        all.add(new Wall("Cars","wallpaper_12","Golden Supercar"));
+        all.add(new Wall("Cars","wallpaper_13","Neon Roadster"));
+        all.add(new Wall("Scenic","wallpaper_14","Sunset Pier"));
+        all.add(new Wall("Scenic","wallpaper_15","Paris by Night"));
+        all.add(new Wall("Scenic","wallpaper_16","Snowy Mountain Cabin"));
+        all.add(new Wall("Scenic","wallpaper_17","Lighthouse at Dusk"));
+        all.add(new Wall("Scenic","wallpaper_18","Moonlit Tropical Beach"));
+        all.add(new Wall("Scenic","wallpaper_19","Forest Waterfall"));
+        all.add(new Wall("Scenic","wallpaper_20","Sunlit Forest Path"));
+        all.add(new Wall("Nature","wallpaper_21","Pink Lotus"));
+        all.add(new Wall("Nature","wallpaper_22","Emerald Leaves"));
+        all.add(new Wall("Nature","wallpaper_23","Cherry Blossom Temple"));
+        all.add(new Wall("Space","wallpaper_24","Spiral Galaxy"));
+        all.add(new Wall("Space","wallpaper_25","Violet Nebula"));
+        all.add(new Wall("Space","wallpaper_26","Lone Astronaut"));
+        all.add(new Wall("Space","wallpaper_27","Ringed Planet"));
+        all.add(new Wall("Space","wallpaper_28","Blue Meteor"));
+        all.add(new Wall("Nature","wallpaper_29","Crimson Rose"));
+        all.add(new Wall("Nature","wallpaper_30","Pink Blossoms"));
+        all.add(new Wall("Nature","wallpaper_31","Pink Tulips"));
+        all.add(new Wall("Nature","wallpaper_32","Golden Sunflower"));
+        all.add(new Wall("Nature","wallpaper_33","Purple Orchids"));
     }
 
     Bitmap createOriginalArtwork(Wall w){return createOriginalArtwork(w,480,854);}
@@ -378,7 +378,7 @@ public class MainActivity extends Activity {
             "Wallpaper Studio does not require an account. Favourites are stored locally on your device. When you choose Download, the selected wallpaper is saved to your Gallery. The app may bundle wallpaper image files that are available offline. Image sources and usage permissions should be documented by the publisher.\\n\\n"+
             "This version includes Google Mobile Ads and Google User Messaging Platform (UMP) SDKs. Google may process information such as IP address, app and device information, advertising identifiers, diagnostics and ad interactions to provide, measure and protect advertising services, subject to your consent choices and Google's policies. The app requests consent information before requesting ads and provides a Privacy Settings entry point when required.\\n\\n"+
             "You can continue using wallpaper browsing, preview, download and setting features if an ad fails to load. The app does not offer an ad-free purchase in this version.\\n\\n"+
-            "Full policy: https://github.com/prajapatidenish31-bit/HD-Wallpapers/blob/main/docs/privacy-policy.html\\n"+
+            "Full policy: https://prajapatidenish31-bit.github.io/HD-Wallpapers/privacy-policy.html\\n"+
             "Google privacy policy: https://policies.google.com/privacy\\n"+
             "Support: https://github.com/prajapatidenish31-bit/HD-Wallpapers/issues",13,Color.WHITE);
         policy.setGravity(Gravity.LEFT);
@@ -548,13 +548,13 @@ public class MainActivity extends Activity {
         for(Wall w:all){
             boolean categoryMatch=category.equals("All")||favouritesOnly||category.equals("Recently Viewed")||w.cat.equals(category);
             boolean specialMatch=(!favouritesOnly||favourites.contains(w.name))&&(!category.equals("Recently Viewed")||recent.contains(w.name));
-            if(categoryMatch&&specialMatch&&w.name.replace('_',' ').contains(q))shown.add(w);
+            if(categoryMatch&&specialMatch&&(w.title+" "+w.cat).toLowerCase(Locale.ROOT).contains(q))shown.add(w);
         }
         for(int i=0;i<shown.size();i+=2){LinearLayout row=new LinearLayout(this);row.setOrientation(0);grid.addView(row,new LinearLayout.LayoutParams(-1,-2));
             for(int j=i;j<Math.min(i+2,shown.size());j++){Wall w=shown.get(j);
                 FrameLayout tile=new FrameLayout(this);tile.setBackground(bg(0xff242438,16));tile.setClipToOutline(true);
                 ImageView iv=new ImageView(this);iv.setScaleType(ImageView.ScaleType.CENTER_CROP);Bitmap cached=load(w);if(cached!=null)iv.setImageBitmap(cached);tile.addView(iv,new FrameLayout.LayoutParams(-1,-1));
-                TextView name=text(w.name.replace('_',' ').toUpperCase(Locale.ROOT),10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
+                TextView name=text(w.title,10,Color.WHITE);name.setTypeface(null,1);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setPadding(dp(10),0,dp(8),0);name.setBackground(bg(0xaa090914,10));
                 FrameLayout.LayoutParams label=new FrameLayout.LayoutParams(-1,dp(34),Gravity.BOTTOM);label.setMargins(dp(7),0,dp(7),dp(7));tile.addView(name,label);
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(218),1);ip.setMargins(0,0,dp(8),dp(10));row.addView(tile,ip);tile.setOnClickListener(v->preview(w));}
         }
@@ -580,7 +580,7 @@ public class MainActivity extends Activity {
         getPreferences(0).edit().putString("recent",android.text.TextUtils.join(",",recent)).apply();
         Dialog d=new Dialog(this,android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(16),dp(24),dp(16),dp(18));l.setBackgroundColor(0xff080812);
-        TextView imageDetails=text(w.name.replace('_',' ')+"  •  "+w.cat+"  •  "+bmp.getWidth()+" × "+bmp.getHeight()+" px",11,0xffc4bdd4);
+        TextView imageDetails=text(w.title+"  •  "+w.cat+"  •  "+bmp.getWidth()+" × "+bmp.getHeight()+" px",11,0xffc4bdd4);
         imageDetails.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
         l.addView(imageDetails,new LinearLayout.LayoutParams(-1,dp(34)));
         ImageView image=new ImageView(this);image.setImageBitmap(bmp);image.setScaleType(ImageView.ScaleType.CENTER_CROP);l.addView(image,new LinearLayout.LayoutParams(-1,0,1));
